@@ -1,0 +1,201 @@
+# CHECKLIST — Enterprise Receipt Scanner Implementation
+
+**Status tracking for all 8 implementation phases.**  
+Updated by the implementing agent after each phase completes.
+
+---
+
+## Phase Completion Status
+
+| Phase | Name | Status | `typecheck` | `npm test` | Agent Sign-off |
+|---|---|---|---|---|---|
+| Phase 1 | Camera Layer | ⬜ NOT STARTED | — | — | — |
+| Phase 2 | Processing Pipeline | ⬜ NOT STARTED | — | — | — |
+| Phase 3 | PDF Generation | ⬜ NOT STARTED | — | — | — |
+| Phase 4 | Local Persistence | ⬜ NOT STARTED | — | — | — |
+| Phase 5 | Dashboard Integration | ⬜ NOT STARTED | — | — | — |
+| Phase 6 | Offline Sync | ⬜ NOT STARTED | — | — | — |
+| Phase 7 | Cloud Sync | ⬜ NOT STARTED | — | — | — |
+| Phase 8 | QA & Testing | ⬜ NOT STARTED | — | — | — |
+
+**Status Legend:**  
+⬜ NOT STARTED | 🟡 IN PROGRESS | ✅ COMPLETE | ❌ BLOCKED
+
+---
+
+## Pre-Implementation Checklist
+
+Before starting any phase, verify:
+
+- [ ] `npm run typecheck` currently passes (0 errors baseline).
+- [ ] `npm test` currently passes (26 tests baseline).
+- [ ] `npm start` runs without fatal errors.
+- [ ] Physical device (iOS or Android) is available for Phase 1 camera testing.
+
+---
+
+## Phase 1: Camera Layer
+
+**Reference:** [01_PHASE_CAMERA.md](./01_PHASE_CAMERA.md)
+
+- [ ] `CameraViewport.tsx` replaced with live camera preview.
+- [ ] `useCameraPermission.ts` hook created and tested.
+- [ ] `useGalleryImport.ts` hook created and tested.
+- [ ] `scanner.store.ts` extended with `capturedUri` field.
+- [ ] Flash toggle (3 states) working.
+- [ ] Pinch-to-zoom working.
+- [ ] Tap-to-focus working.
+- [ ] Capture stores URI in store.
+- [ ] Gallery import stores URI in store.
+- [ ] Retake clears `capturedUri`.
+- [ ] Simulator fallback (no crash).
+- [ ] `npm run typecheck` — ✅ 0 errors
+- [ ] `npm test` — ✅ all pass
+- [ ] 4+ new unit tests
+
+---
+
+## Phase 2: Processing Pipeline
+
+**Reference:** [02_PHASE_PROCESSING_PIPELINE.md](./02_PHASE_PROCESSING_PIPELINE.md)
+
+- [ ] `IOCREngine` interface created at `src/infrastructure/ocr/IOCREngine.ts`.
+- [ ] `ExpoVisionOCREngine` adapter implemented.
+- [ ] `ReceiptProcessingPipeline` refactored to accept `IOCREngine` via constructor.
+- [ ] OCR hardcoded stub removed from `ReceiptProcessingPipeline.ts`.
+- [ ] `useCameraCapturePipeline.ts` hook created.
+- [ ] Pipeline triggered automatically when `capturedUri` is set.
+- [ ] `ReceiptReviewModal` opens with real parsed data from real photos.
+- [ ] Duplicate detection working.
+- [ ] OCR failure → graceful empty review modal.
+- [ ] Processing spinner renders.
+- [ ] `npm run typecheck` — ✅ 0 errors
+- [ ] `npm test` — ✅ all pass
+- [ ] 4+ new unit tests
+
+---
+
+## Phase 3: PDF Generation
+
+**Reference:** [03_PHASE_PDF_GENERATION.md](./03_PHASE_PDF_GENERATION.md)
+
+- [ ] `ReceiptPDFGenerator` service created at `src/features/scanner/services/ReceiptPDFGenerator.ts`.
+- [ ] PDF template includes: merchant, amount, date, dueDate, referenceNumber, OCR text, watermark.
+- [ ] File naming strategy: `{MERCHANT}_{DATE}_{REF}.pdf`.
+- [ ] PDF stored in `expo-file-system` `documentDirectory`.
+- [ ] `pdfPath` added to `Receipt` domain entity (nullable).
+- [ ] `pdfPath` added to `ScanReviewData`.
+- [ ] `ReceiptReviewModal` calls `ReceiptPDFGenerator.generate()` before `ConfirmAndSaveReceiptUseCase`.
+- [ ] PDF generation failure does not block confirmation.
+- [ ] `npm run typecheck` — ✅ 0 errors
+- [ ] `npm test` — ✅ all pass
+- [ ] 4+ new unit tests
+
+---
+
+## Phase 4: Local Persistence
+
+**Reference:** [04_PHASE_LOCAL_PERSISTENCE.md](./04_PHASE_LOCAL_PERSISTENCE.md)
+
+- [ ] `ConfirmAndSaveReceiptUseCase` uses `withTransactionAsync`.
+- [ ] `pdfPath` persisted in receipt SQLite row.
+- [ ] Transaction rollback verified (if expense fails, receipt rolled back).
+- [ ] 4 sync queue items enqueued: receipt INSERT, expense INSERT, image UPDATE, PDF UPDATE.
+- [ ] Notification scheduled outside transaction.
+- [ ] Duplicate protection: `DuplicateReceiptError` thrown when `allowDuplicate = false`.
+- [ ] "Save Anyway" flow works for duplicates.
+- [ ] `npm run typecheck` — ✅ 0 errors
+- [ ] `npm test` — ✅ all pass
+- [ ] 6+ new unit tests
+
+---
+
+## Phase 5: Dashboard Integration
+
+**Reference:** [05_PHASE_DASHBOARD_INTEGRATION.md](./05_PHASE_DASHBOARD_INTEGRATION.md)
+
+- [ ] All query keys audited: `['receipts']`, `['expenses']`, `['dashboard-metrics']`.
+- [ ] `useDashboardQuery` has `staleTime: 0`.
+- [ ] `useReceiptsQuery` sorts by `createdAt DESC`.
+- [ ] Dashboard reflects new receipt within 1 second.
+- [ ] `RecentReceiptsList` shows new receipt at top.
+- [ ] `QuickStatsRow` receipt count increments.
+- [ ] Vault screen shows new receipt.
+- [ ] `npm run typecheck` — ✅ 0 errors
+- [ ] `npm test` — ✅ all pass
+
+---
+
+## Phase 6: Offline Sync
+
+**Reference:** [06_PHASE_OFFLINE_SYNC.md](./06_PHASE_OFFLINE_SYNC.md)
+
+- [ ] `SyncStatusBadge` component created in `src/shared/ui/`.
+- [ ] Vault receipt cards display sync status badge.
+- [ ] Badge renders correctly for all 5 statuses.
+- [ ] `useNetworkStatus.ts` hook created.
+- [ ] Network restoration triggers `SyncWorker.run()`.
+- [ ] Exponential backoff: 1s, 2s, 4s, 8s, 16s.
+- [ ] Items with 5 failures permanently marked FAILED.
+- [ ] Retry tap handler working on FAILED badge.
+- [ ] `useSyncStatus.ts` hook provides per-receipt status.
+- [ ] `npm run typecheck` — ✅ 0 errors
+- [ ] `npm test` — ✅ all pass
+- [ ] 4+ new unit tests
+
+---
+
+## Phase 7: Cloud Sync
+
+**Reference:** [07_PHASE_CLOUD_SYNC.md](./07_PHASE_CLOUD_SYNC.md)
+
+- [ ] `CloudinaryService.uploadPDF()` method implemented.
+- [ ] `SyncWorker` handles image_upload and pdf_upload entity types.
+- [ ] `SQLiteReceiptRepository.updateCloudUrls()` method added.
+- [ ] WebP image uploaded to Cloudinary after sync.
+- [ ] PDF uploaded to Cloudinary if pdfPath present.
+- [ ] Receipt and expense upserted to Supabase.
+- [ ] `cloudinaryUrl` and `pdfCloudinaryUrl` updated in SQLite.
+- [ ] `syncStatus` updated to `'SYNCED'` in SQLite.
+- [ ] Background sync triggered on app foreground (AppState).
+- [ ] `npm run typecheck` — ✅ 0 errors
+- [ ] `npm test` — ✅ all pass
+- [ ] 4+ new unit tests
+
+---
+
+## Phase 8: QA & Testing
+
+**Reference:** [08_PHASE_QA_AND_TESTING.md](./08_PHASE_QA_AND_TESTING.md)
+
+- [ ] All unit tests passing (target: 56+ tests).
+- [ ] Integration test suite complete (5 scenarios).
+- [ ] Manual test plan complete — all P0 items on physical device.
+- [ ] Manual test plan complete — all P1 items on physical device.
+- [ ] Performance benchmarks within targets.
+- [ ] Edge case matrix validated.
+- [ ] Architecture compliance checklist complete.
+- [ ] `npm run typecheck` — ✅ 0 errors
+- [ ] `npm test` — ✅ all pass
+
+---
+
+## Production Release Gate
+
+All of the following must be true before production release:
+
+```
+✅ Phase 1 COMPLETE
+✅ Phase 2 COMPLETE
+✅ Phase 3 COMPLETE
+✅ Phase 4 COMPLETE
+✅ Phase 5 COMPLETE
+✅ Phase 6 COMPLETE
+✅ Phase 7 COMPLETE
+✅ Phase 8 COMPLETE
+✅ npm run typecheck → 0 errors
+✅ npm test → 56+ tests passing
+✅ No hardcoded credentials
+✅ No demo/mock data in production code paths
+✅ ProcessScanPresetUseCase wrapped in __DEV__ guard
+```
