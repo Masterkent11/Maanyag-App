@@ -1,0 +1,73 @@
+import { ImageOptimizer } from './ImageOptimizer';
+import { RuleEngine } from '../../../infrastructure/parser/ruleEngine';
+import { GeminiAIProvider } from '../../../infrastructure/ai/GeminiAIProvider';
+import { CloudinaryService } from '../../../infrastructure/cloudinary/CloudinaryService';
+import { ParsedReceiptData } from '../../receipts/domain/Receipt';
+import { SQLiteReceiptRepository } from '../../receipts/repositories/SQLiteReceiptRepository';
+import { logger } from '../../../core/logger';
+
+export class ReceiptProcessingPipeline {
+  private receiptRepo = new SQLiteReceiptRepository();
+  private aiProvider = new GeminiAIProvider();
+
+  async processReceiptPhoto(rawUri: string, simulatedOcrText?: string): Promise<{
+    optimizedUri: string;
+    webpUri: string;
+    cloudinaryUrl: string;
+    cloudinaryPublicId: string;
+    ocrText: string;
+    parsed: ParsedReceiptData;
+    fingerprint: string;
+    isDuplicate: boolean;
+  }> {
+    logger.info('Starting Receipt Processing Pipeline');
+
+    // 1. Optimize Image & Convert to WebP
+    const optimized = await ImageOptimizer.optimizeForOCR(rawUri);
+    const webpUri = await ImageOptimizer.compressToWebP(rawUri);
+
+    // 2. Upload WebP compressed image to Cloudinary
+    const cloudinaryResult = await CloudinaryService.uploadImage(webpUri, 'receipts');
+
+    // 3. OCR Text Extraction (using provided text or OCR engine stub)
+    const ocrText = simulatedOcrText || 'FIBECO ELECTRIC BILL\nTOTAL AMOUNT DUE: P 2,450.50\nREF NO: 88472910\nDUE DATE: 2026-08-15';
+
+    // 4. Rule-based Regex Matching
+    let parsed = RuleEngine.processRawText(ocrText);
+
+    if (parsed) {
+      logger.info('Parsed receipt via Rule Engine Template Matcher', { merchant: parsed.merchant });
+    } else {
+      // 5. Fallback to Pluggable AI Provider (Gemini)
+      logger.info('Template match missed, invoking Gemini AI Provider');
+      parsed = await this.aiProvider.extractReceiptData(ocrText);
+    }
+
+    // 6. Generate SHA256 Fingerprint
+    const fingerprint = RuleEngine.generateFingerprint(
+      parsed.merchant,
+      parsed.amount,
+      parsed.referenceNumber,
+      parsed.date
+    );
+
+    // 7. Check Duplicate Cache
+    const existing = await this.receiptRepo.getByFingerprint(fingerprint);
+    const isDuplicate = existing !== null;
+
+    if (isDuplicate) {
+      logger.warn('Duplicate receipt detected via SHA256 fingerprint', { fingerprint });
+    }
+
+    return {
+      optimizedUri: optimized.uri,
+      webpUri,
+      cloudinaryUrl: cloudinaryResult.secure_url,
+      cloudinaryPublicId: cloudinaryResult.public_id,
+      ocrText,
+      parsed,
+      fingerprint,
+      isDuplicate,
+    };
+  }
+}
