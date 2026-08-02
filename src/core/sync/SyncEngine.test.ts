@@ -63,4 +63,35 @@ describe('SyncEngine & SyncWorker Unit Tests', () => {
     await expect(SyncWorker.pullDownSync('usr_1')).resolves.not.toThrow();
     expect(supabase.from).toHaveBeenCalledWith('expenses');
   });
+
+  it('calculates exponential backoff delay correctly', () => {
+    expect(SyncWorker.getBackoffDelay(0)).toBe(1000);
+    expect(SyncWorker.getBackoffDelay(1)).toBe(2000);
+    expect(SyncWorker.getBackoffDelay(2)).toBe(4000);
+    expect(SyncWorker.getBackoffDelay(3)).toBe(8000);
+    expect(SyncWorker.getBackoffDelay(4)).toBe(16000);
+    expect(SyncWorker.getBackoffDelay(5)).toBe(30000);
+  });
+
+  it('marks items with 5 attempts as ARCHIVED when sync fails', async () => {
+    (SyncQueue.getNextBatch as any).mockResolvedValueOnce([
+      {
+        id: 'sync_fail_5',
+        entityType: 'expense',
+        entityId: 'exp_5',
+        action: 'INSERT',
+        payload: JSON.stringify({ id: 'exp_5' }),
+        attempts: 4,
+        status: 'QUEUED',
+      },
+    ]);
+
+    (supabase.from as any).mockReturnValueOnce({
+      upsert: vi.fn().mockResolvedValue({ error: { message: 'Network Timeout' } }),
+    });
+
+    await SyncWorker.processQueue();
+
+    expect(SyncQueue.markStatus).toHaveBeenCalledWith('sync_fail_5', 'ARCHIVED', 'Network Timeout');
+  });
 });

@@ -14,7 +14,7 @@ Updated by the implementing agent after each phase completes.
 | Phase 3 | PDF Generation | ✅ COMPLETE | ✅ 0 errors | ✅ 41 pass | ✅ Passed |
 | Phase 4 | Local Persistence | ✅ COMPLETE | ✅ 0 errors | ✅ 47 pass | ✅ Passed |
 | Phase 5 | Dashboard Integration | ✅ COMPLETE | ✅ 0 errors | ✅ 49 pass | ✅ Passed |
-| Phase 6 | Offline Sync | ⬜ NOT STARTED | — | — | — |
+| Phase 6 | Offline Sync | ✅ COMPLETE | ✅ 0 errors | ✅ 57 pass | ✅ Passed |
 | Phase 7 | Cloud Sync | ⬜ NOT STARTED | — | — | — |
 | Phase 8 | QA & Testing | ⬜ NOT STARTED | — | — | — |
 
@@ -131,18 +131,18 @@ Before starting any phase, verify:
 
 **Reference:** [06_PHASE_OFFLINE_SYNC.md](./06_PHASE_OFFLINE_SYNC.md)
 
-- [ ] `SyncStatusBadge` component created in `src/shared/ui/`.
-- [ ] Vault receipt cards display sync status badge.
-- [ ] Badge renders correctly for all 5 statuses.
-- [ ] `useNetworkStatus.ts` hook created.
-- [ ] Network restoration triggers `SyncWorker.run()`.
-- [ ] Exponential backoff: 1s, 2s, 4s, 8s, 16s.
-- [ ] Items with 5 failures permanently marked FAILED.
-- [ ] Retry tap handler working on FAILED badge.
-- [ ] `useSyncStatus.ts` hook provides per-receipt status.
-- [ ] `npm run typecheck` — ✅ 0 errors
-- [ ] `npm test` — ✅ all pass
-- [ ] 4+ new unit tests
+- [x] `SyncStatusBadge` component created in `src/shared/ui/`.
+- [x] Vault receipt cards display sync status badge.
+- [x] Badge renders correctly for all 5 statuses (`PENDING`, `QUEUED`, `SYNCING`, `SYNCED`, `FAILED`).
+- [x] `useNetworkStatus.ts` hook created using `expo-network`.
+- [x] Network restoration triggers `SyncWorker.run()`.
+- [x] Exponential backoff: 1s, 2s, 4s, 8s, 16s, 30s.
+- [x] Items with 5 failures permanently marked ARCHIVED/FAILED.
+- [x] Retry tap handler working on FAILED badge.
+- [x] `useSyncStatus.ts` hook provides per-receipt status.
+- [x] `npm run typecheck` — ✅ 0 errors
+- [x] `npm test` — ✅ all pass
+- [x] 8 new unit tests added (SyncStatusBadge.test.ts, useSyncStatus.test.ts, useNetworkStatus.test.ts, SyncEngine.test.ts)
 
 ---
 

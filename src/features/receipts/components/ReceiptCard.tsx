@@ -1,8 +1,10 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { ChevronRight, CheckCircle2, Clock } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
 import { Receipt } from '../domain/Receipt';
 import { useReceiptStore } from '../store/receipt.store';
+import { useSyncStatus } from '../hooks/useSyncStatus';
+import { SyncStatusBadge, SyncStatus } from '../../../shared/ui/SyncStatusBadge';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
 import { CategoryIcon, categoryToBillCategory, inferCategoryFromMerchant } from '../../../shared/ui/CategoryIcon';
 import { CurrencyText } from '../../../shared/ui/CurrencyText';
@@ -12,13 +14,14 @@ import { receiptStyles } from '../styles/receipt.styles';
 export const ReceiptCard: React.FC<{ item: Receipt }> = ({ item }) => {
   const { themeColors } = useAppTheme();
   const setSelectedReceipt = useReceiptStore((s) => s.setSelectedReceipt);
+  const { syncStatus, retry } = useSyncStatus(item.id);
 
   const category =
     categoryToBillCategory(item.parsedJson?.category) !== 'general'
       ? categoryToBillCategory(item.parsedJson?.category)
       : inferCategoryFromMerchant(item.merchant);
 
-  const isSynced = item.syncStatus === 'SYNCED';
+  const activeStatus: SyncStatus = (syncStatus || item.syncStatus || 'PENDING') as SyncStatus;
 
   return (
     <TouchableOpacity
@@ -34,15 +37,8 @@ export const ReceiptCard: React.FC<{ item: Receipt }> = ({ item }) => {
         <Text style={[receiptStyles.sub, { color: themeColors.subtext }]} numberOfLines={1}>
           Ref: {item.referenceNumber || 'N/A'} · {item.date}
         </Text>
-        <View style={receiptStyles.syncRow}>
-          {isSynced ? (
-            <CheckCircle2 size={12} color={colors.brand.mauve} strokeWidth={2.5} />
-          ) : (
-            <Clock size={12} color={colors.brand.coral} strokeWidth={2.5} />
-          )}
-          <Text style={[receiptStyles.syncText, { color: isSynced ? colors.brand.mauve : colors.brand.coral }]}>
-            {item.syncStatus}
-          </Text>
+        <View style={{ marginTop: 4, alignSelf: 'flex-start' }}>
+          <SyncStatusBadge status={activeStatus} onRetry={retry} />
         </View>
       </View>
       <View style={receiptStyles.cardRight}>

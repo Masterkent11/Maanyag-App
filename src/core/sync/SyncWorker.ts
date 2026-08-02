@@ -160,19 +160,29 @@ export class SyncWorker {
 
           if (error) {
             logger.warn('SyncWorker item failed Supabase push', { id: item.id, error });
-            await SyncQueue.markStatus(item.id, 'FAILED', error.message);
+            const nextStatus = item.attempts + 1 >= 5 ? 'ARCHIVED' : 'FAILED';
+            await SyncQueue.markStatus(item.id, nextStatus, error.message);
           } else {
             logger.info('SyncWorker item synced successfully', { id: item.id });
             await SyncQueue.remove(item.id);
           }
         } catch (err: any) {
           logger.error('SyncWorker exception', err);
-          await SyncQueue.markStatus(item.id, 'FAILED', err.message || 'Unknown error');
+          const nextStatus = item.attempts + 1 >= 5 ? 'ARCHIVED' : 'FAILED';
+          await SyncQueue.markStatus(item.id, nextStatus, err.message || 'Unknown error');
         }
       }
     } finally {
       this.isRunning = false;
     }
+  }
+
+  static async run(): Promise<void> {
+    return this.processQueue();
+  }
+
+  static getBackoffDelay(attempts: number): number {
+    return Math.min(1000 * Math.pow(2, attempts), 30000);
   }
 
   /**
