@@ -16,7 +16,7 @@ export function useDashboardQuery() {
       const activeUserId = user?.id || 'demo_user_1';
       return dashboardContainer.dashboardAggregator.getSnapshot(activeUserId);
     },
-    staleTime: 1000 * 60 * 5, // 5 minutes cache stale time
+    staleTime: 0, // Always fetch fresh snapshot from SQLite source after invalidation
   });
 
   useEffect(() => {

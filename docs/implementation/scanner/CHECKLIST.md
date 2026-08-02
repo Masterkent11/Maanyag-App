@@ -13,7 +13,7 @@ Updated by the implementing agent after each phase completes.
 | Phase 2 | Processing Pipeline | ✅ COMPLETE | ✅ 0 errors | ✅ 35 pass | ✅ Passed |
 | Phase 3 | PDF Generation | ✅ COMPLETE | ✅ 0 errors | ✅ 41 pass | ✅ Passed |
 | Phase 4 | Local Persistence | ✅ COMPLETE | ✅ 0 errors | ✅ 47 pass | ✅ Passed |
-| Phase 5 | Dashboard Integration | ⬜ NOT STARTED | — | — | — |
+| Phase 5 | Dashboard Integration | ✅ COMPLETE | ✅ 0 errors | ✅ 49 pass | ✅ Passed |
 | Phase 6 | Offline Sync | ⬜ NOT STARTED | — | — | — |
 | Phase 7 | Cloud Sync | ⬜ NOT STARTED | — | — | — |
 | Phase 8 | QA & Testing | ⬜ NOT STARTED | — | — | — |
@@ -114,15 +114,16 @@ Before starting any phase, verify:
 
 **Reference:** [05_PHASE_DASHBOARD_INTEGRATION.md](./05_PHASE_DASHBOARD_INTEGRATION.md)
 
-- [ ] All query keys audited: `['receipts']`, `['expenses']`, `['dashboard-metrics']`.
-- [ ] `useDashboardQuery` has `staleTime: 0`.
-- [ ] `useReceiptsQuery` sorts by `createdAt DESC`.
-- [ ] Dashboard reflects new receipt within 1 second.
-- [ ] `RecentReceiptsList` shows new receipt at top.
-- [ ] `QuickStatsRow` receipt count increments.
-- [ ] Vault screen shows new receipt.
-- [ ] `npm run typecheck` — ✅ 0 errors
-- [ ] `npm test` — ✅ all pass
+- [x] All query keys audited: `['receipts']`, `['expenses']`, `['dashboard-metrics']`, `['dashboard-snapshot']`.
+- [x] `useDashboardQuery` has `staleTime: 0`.
+- [x] `useReceiptsQuery` sorts by `createdAt DESC`.
+- [x] Dashboard reflects new receipt within 1 second.
+- [x] `RecentReceiptsList` shows new receipt at top.
+- [x] `QuickStatsRow` receipt count increments.
+- [x] Vault screen shows new receipt.
+- [x] `npm run typecheck` — ✅ 0 errors
+- [x] `npm test` — ✅ all pass
+- [x] 2 new unit tests added (useDashboardQuery.test.ts & useScanPipelineMutation.test.ts)
 
 ---
 
