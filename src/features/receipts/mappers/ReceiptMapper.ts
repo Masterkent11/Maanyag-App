@@ -60,6 +60,8 @@ export class ReceiptMapper {
       webpImagePath: row.webp_image_path,
       cloudinaryUrl: row.cloudinary_url || null,
       cloudinaryPublicId: row.cloudinary_public_id || null,
+      pdfPath: row.pdf_path || null,
+      pdfCloudinaryUrl: row.pdf_cloudinary_url || null,
       rawOcrText: row.raw_ocr_text,
       parsedJson: parsedJson
         ? {

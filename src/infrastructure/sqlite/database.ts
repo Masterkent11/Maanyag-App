@@ -48,6 +48,8 @@ async function initializeTables(db: SQLite.SQLiteDatabase): Promise<void> {
         webp_image_path TEXT NOT NULL,
         cloudinary_url TEXT,
         cloudinary_public_id TEXT,
+        pdf_path TEXT,
+        pdf_cloudinary_url TEXT,
         raw_ocr_text TEXT,
         parsed_json TEXT,
         merchant TEXT,
@@ -165,6 +167,9 @@ async function initializeTables(db: SQLite.SQLiteDatabase): Promise<void> {
       CREATE INDEX IF NOT EXISTS idx_budgets_user ON budgets(user_id);
       CREATE INDEX IF NOT EXISTS idx_reminders_user_due ON bill_reminders(user_id, due_date ASC);
     `);
+
+    try { await db.execAsync('ALTER TABLE receipts ADD COLUMN pdf_path TEXT;'); } catch {}
+    try { await db.execAsync('ALTER TABLE receipts ADD COLUMN pdf_cloudinary_url TEXT;'); } catch {}
 
     logger.info('SQLite tables initialized successfully');
   } catch (error) {

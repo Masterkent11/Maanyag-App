@@ -12,7 +12,7 @@ Updated by the implementing agent after each phase completes.
 | Phase 1 | Camera Layer | ✅ COMPLETE | ✅ 0 errors | ✅ 32 pass | ✅ Passed |
 | Phase 2 | Processing Pipeline | ✅ COMPLETE | ✅ 0 errors | ✅ 35 pass | ✅ Passed |
 | Phase 3 | PDF Generation | ✅ COMPLETE | ✅ 0 errors | ✅ 41 pass | ✅ Passed |
-| Phase 4 | Local Persistence | ⬜ NOT STARTED | — | — | — |
+| Phase 4 | Local Persistence | ✅ COMPLETE | ✅ 0 errors | ✅ 47 pass | ✅ Passed |
 | Phase 5 | Dashboard Integration | ⬜ NOT STARTED | — | — | — |
 | Phase 6 | Offline Sync | ⬜ NOT STARTED | — | — | — |
 | Phase 7 | Cloud Sync | ⬜ NOT STARTED | — | — | — |
@@ -97,16 +97,16 @@ Before starting any phase, verify:
 
 **Reference:** [04_PHASE_LOCAL_PERSISTENCE.md](./04_PHASE_LOCAL_PERSISTENCE.md)
 
-- [ ] `ConfirmAndSaveReceiptUseCase` uses `withTransactionAsync`.
-- [ ] `pdfPath` persisted in receipt SQLite row.
-- [ ] Transaction rollback verified (if expense fails, receipt rolled back).
-- [ ] 4 sync queue items enqueued: receipt INSERT, expense INSERT, image UPDATE, PDF UPDATE.
-- [ ] Notification scheduled outside transaction.
-- [ ] Duplicate protection: `DuplicateReceiptError` thrown when `allowDuplicate = false`.
-- [ ] "Save Anyway" flow works for duplicates.
-- [ ] `npm run typecheck` — ✅ 0 errors
-- [ ] `npm test` — ✅ all pass
-- [ ] 6+ new unit tests
+- [x] `ConfirmAndSaveReceiptUseCase` uses `withTransactionAsync`.
+- [x] `pdfPath` persisted in receipt SQLite row.
+- [x] Transaction rollback verified (if expense fails, receipt rolled back).
+- [x] 4 sync queue items enqueued: receipt INSERT, expense INSERT, image UPDATE, PDF UPDATE.
+- [x] Notification scheduled outside transaction.
+- [x] Duplicate protection: `DuplicateReceiptError` thrown when `allowDuplicate = false`.
+- [x] "Save Anyway" flow works for duplicates.
+- [x] `npm run typecheck` — ✅ 0 errors
+- [x] `npm test` — ✅ all pass
+- [x] 6 new unit tests added (ConfirmAndSaveReceiptUseCase.test.ts)
 
 ---
 

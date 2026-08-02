@@ -46,10 +46,10 @@ export class SQLiteReceiptRepository implements ReceiptRepository {
 
     await db.runAsync(
       `INSERT INTO receipts (
-        id, user_id, original_image_path, webp_image_path, cloudinary_url, cloudinary_public_id, raw_ocr_text, parsed_json,
+        id, user_id, original_image_path, webp_image_path, cloudinary_url, cloudinary_public_id, pdf_path, pdf_cloudinary_url, raw_ocr_text, parsed_json,
         merchant, amount, category, date, due_date, reference_number, fingerprint, confidence_score,
         sync_status, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)`,
       [
         newReceipt.id,
         newReceipt.userId,
@@ -57,6 +57,8 @@ export class SQLiteReceiptRepository implements ReceiptRepository {
         newReceipt.webpImagePath,
         newReceipt.cloudinaryUrl || null,
         newReceipt.cloudinaryPublicId || null,
+        newReceipt.pdfPath || null,
+        newReceipt.pdfCloudinaryUrl || null,
         newReceipt.rawOcrText || null,
         newReceipt.parsedJson ? JSON.stringify(newReceipt.parsedJson) : null,
         newReceipt.merchant || null,

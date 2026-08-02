@@ -54,7 +54,7 @@ export const ReceiptReviewModal: React.FC = () => {
     }
   }, [reviewData, setValue]);
 
-  const onSubmit = async (data: ReviewReceiptFormData) => {
+  const onSubmit = async (data: ReviewReceiptFormData, allowDuplicate: boolean = false) => {
     if (!user || !reviewData) return;
 
     // Generate PDF document from confirmed review data
@@ -83,6 +83,7 @@ export const ReceiptReviewModal: React.FC = () => {
       referenceNumber: data.referenceNumber,
       dueDate: data.dueDate,
       category: data.category,
+      allowDuplicate: allowDuplicate || reviewData.isDuplicate,
     });
     router.push('/(tabs)/vault');
   };
@@ -176,9 +177,9 @@ export const ReceiptReviewModal: React.FC = () => {
           <View style={scannerStyles.btnRow}>
             <Button title={labels.receipts.discardBtn} variant="outline" onPress={clearScan} style={{ flex: 1, marginRight: spacing.xs }} />
             <Button
-              title={labels.receipts.confirmBtn}
-              variant="primary"
-              onPress={handleSubmit(onSubmit)}
+              title={reviewData?.isDuplicate ? 'Save Duplicate Anyway' : labels.receipts.confirmBtn}
+              variant={reviewData?.isDuplicate ? 'secondary' : 'primary'}
+              onPress={handleSubmit((data) => onSubmit(data, true))}
               loading={confirmSaveMutation.isPending}
               style={{ flex: 1 }}
             />
