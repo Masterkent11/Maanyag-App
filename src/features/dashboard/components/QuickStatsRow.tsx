@@ -1,36 +1,81 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Receipt, Zap } from 'lucide-react-native';
+import { useAppTheme } from '../../../shared/providers/ThemeProvider';
 import { useDashboardStore } from '../store/dashboard.store';
 import { colors } from '../../../shared/theme/colors';
-import { dashboardStyles } from '../styles/dashboard.styles';
+import { radius } from '../../../shared/theme/radius';
+import { spacing } from '../../../shared/theme/spacing';
+import { typography } from '../../../shared/theme/typography';
 
 export const QuickStatsRow: React.FC = () => {
+  const { themeColors } = useAppTheme();
   const snapshot = useDashboardStore((s) => s.snapshot);
 
-  const utilityTotal = snapshot?.spendingSummary.utilityTotal || 3959.00;
-  const receiptCount = snapshot?.recentReceipts.length || 6;
+  const utilityTotal = snapshot?.spendingSummary.utilityTotal ?? 0;
+  const receiptCount = snapshot?.recentReceipts.length ?? 0;
 
-  const formatCurrency = (amount: number) =>
-    amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const formatCurrency = (n: number) =>
+    `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
   return (
-    <View style={dashboardStyles.statsRow}>
-      <View style={dashboardStyles.statCard}>
-        <View style={[dashboardStyles.statIconWrap, { backgroundColor: '#FEF0EB' }]}>
+    <View style={styles.row}>
+      {/* Utilities Stat */}
+      <View style={[styles.card, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
+        <View style={[styles.iconWrap, { backgroundColor: '#FEF0EB' }]}>
           <Zap size={18} color={colors.brand.coral} strokeWidth={2.2} />
         </View>
-        <Text style={dashboardStyles.statLabel}>Utilities</Text>
-        <Text style={dashboardStyles.statValue}>₱{formatCurrency(utilityTotal)}</Text>
+        <Text style={[styles.label, { color: themeColors.subtext }]}>Utilities</Text>
+        <Text style={[styles.value, { color: themeColors.text }]}>{formatCurrency(utilityTotal)}</Text>
+        <Text style={[styles.sublabel, { color: themeColors.subtext }]}>this month</Text>
       </View>
 
-      <View style={dashboardStyles.statCard}>
-        <View style={[dashboardStyles.statIconWrap, { backgroundColor: '#F3ECF5' }]}>
+      {/* Receipts Stat */}
+      <View style={[styles.card, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
+        <View style={[styles.iconWrap, { backgroundColor: '#F3ECF5' }]}>
           <Receipt size={18} color={colors.brand.mauve} strokeWidth={2.2} />
         </View>
-        <Text style={dashboardStyles.statLabel}>Resibo</Text>
-        <Text style={dashboardStyles.statValue}>{receiptCount} naka-archive</Text>
+        <Text style={[styles.label, { color: themeColors.subtext }]}>Archived</Text>
+        <Text style={[styles.value, { color: themeColors.text }]}>{receiptCount}</Text>
+        <Text style={[styles.sublabel, { color: themeColors.subtext }]}>receipts</Text>
       </View>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginHorizontal: spacing.md,
+    marginVertical: spacing.xs,
+  },
+  card: {
+    flex: 1,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    gap: 2,
+  },
+  iconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.md,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: spacing.xs,
+  },
+  label: {
+    fontSize: typography.sizes.xs,
+    fontWeight: '600',
+  },
+  value: {
+    fontSize: typography.sizes.xl,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  sublabel: {
+    fontSize: 11,
+    fontWeight: '500',
+  },
+});

@@ -1,8 +1,9 @@
-import { useRouter } from 'expo-router';
-import { ArrowRight } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { ArrowRight, Sparkles } from 'lucide-react-native';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
+import { EmptyState } from '../../../shared/ui/EmptyState';
 import { colors } from '../../../shared/theme/colors';
 import { radius } from '../../../shared/theme/radius';
 import { spacing } from '../../../shared/theme/spacing';
@@ -14,12 +15,20 @@ export const AIInsightsCard: React.FC = () => {
   const router = useRouter();
   const snapshot = useDashboardStore((s) => s.snapshot);
 
-  const insight = snapshot?.financialInsights[0] || {
-    title: 'Utility bills reduced by 14% this month!',
-    description: 'You spend 43% more on Food than last month. You can save ₱2,300 by reducing coffee & dining purchases.',
-    source: 'RULE_ENGINE',
-    confidenceScore: 0.95,
-  };
+  const insights = snapshot?.financialInsights ?? [];
+  const insight = insights[0];
+
+  if (!insight) {
+    return (
+      <View style={[styles.card, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
+        <EmptyState
+          icon={Sparkles}
+          title="No financial insights yet"
+          subtitle="Scan your first receipt to receive personalized AI insights and budget forecasts."
+        />
+      </View>
+    );
+  }
 
   return (
     <View
@@ -45,7 +54,7 @@ export const AIInsightsCard: React.FC = () => {
         activeOpacity={0.7}
         onPress={() => router.push('/(tabs)/vault')}
       >
-        <Text style={styles.actionBtnText}>Tingnan ang Analysis</Text>
+        <Text style={styles.actionBtnText}>View Analysis</Text>
         <ArrowRight size={14} color={colors.brand.coral} />
       </TouchableOpacity>
     </View>
@@ -54,32 +63,38 @@ export const AIInsightsCard: React.FC = () => {
 
 const styles = StyleSheet.create({
   card: {
-    padding: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    gap: spacing.xs,
     marginHorizontal: spacing.md,
     marginVertical: spacing.xs,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    overflow: 'hidden',
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    padding: spacing.md,
+    paddingBottom: 0,
   },
   title: {
     fontSize: typography.sizes.md,
     fontWeight: '700',
-    marginTop: 4,
+    marginTop: spacing.xs,
+    paddingHorizontal: spacing.md,
   },
   description: {
     fontSize: typography.sizes.xs,
     lineHeight: 18,
+    paddingHorizontal: spacing.md,
+    paddingTop: 4,
+    paddingBottom: spacing.sm,
   },
   actionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginTop: spacing.xxs,
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.md,
   },
   actionBtnText: {
     color: colors.brand.coral,

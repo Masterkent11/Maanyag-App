@@ -22,10 +22,12 @@ export class GetBudgetProgressUseCase {
     });
 
     const totalSpent = currMonthExpenses.reduce((sum, e) => sum + e.amount, 0);
-    const totalMonthlyLimit = budgets.reduce((sum, b) => sum + b.monthlyLimit, 0) || 15000;
+    const totalMonthlyLimit = budgets.reduce((sum, b) => sum + b.monthlyLimit, 0);
 
     const remainingAmount = Math.max(0, totalMonthlyLimit - totalSpent);
-    const spentPercentage = Math.round((totalSpent / totalMonthlyLimit) * 100);
+    const spentPercentage = totalMonthlyLimit > 0
+      ? Math.round((totalSpent / totalMonthlyLimit) * 100)
+      : 0;
 
     let thresholdState: 'HEALTHY' | 'WARNING_75' | 'CRITICAL_90' | 'BREACHED' = 'HEALTHY';
     if (spentPercentage >= 100) thresholdState = 'BREACHED';

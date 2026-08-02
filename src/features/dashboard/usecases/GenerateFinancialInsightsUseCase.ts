@@ -13,8 +13,11 @@ export class GenerateFinancialInsightsUseCase {
 
   public async execute(userId: string): Promise<FinancialInsight[]> {
     const expenses = await this.expenseRepo.getAll(userId);
-    const fingerprint = AICacheService.generateFingerprint(expenses);
 
+    // No expenses yet — return empty array; presentation layer owns empty state.
+    if (expenses.length === 0) return [];
+
+    const fingerprint = AICacheService.generateFingerprint(expenses);
     const cached = AICacheService.getCached(fingerprint);
     if (cached) return cached;
 
@@ -31,25 +34,13 @@ export class GenerateFinancialInsightsUseCase {
         source: 'RULE_ENGINE',
         confidenceScore: 0.9,
         generatedAt: new Date(dbCached.createdAt),
-        expiresAt: new Date(Date.now() + 1000 * 3600 * 24),
+        expiresAt: new Date(Date.now() + 86400000),
       };
       AICacheService.setCache(fingerprint, [insight]);
       return [insight];
     }
 
-    const defaultInsight: FinancialInsight = {
-      id: 'ins_1',
-      title: 'Utility bills reduced by 14% this month!',
-      description: 'You spend 43% more on Food than last month. You can save ₱2,300 by reducing coffee & dining purchases.',
-      type: 'SAVINGS_OPPORTUNITY',
-      severity: 'INFO',
-      source: 'RULE_ENGINE',
-      confidenceScore: 0.95,
-      generatedAt: new Date(),
-      expiresAt: new Date(Date.now() + 1000 * 3600 * 24),
-    };
-
-    AICacheService.setCache(fingerprint, [defaultInsight]);
-    return [defaultInsight];
+    // No cached insights — return empty; presentation layer owns empty state.
+    return [];
   }
 }

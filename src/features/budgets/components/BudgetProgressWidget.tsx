@@ -1,24 +1,26 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { PieChart, AlertCircle } from 'lucide-react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { PieChart, Plus } from 'lucide-react-native';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
 import { useDashboardStore } from '../../dashboard/store/dashboard.store';
 import { colors } from '../../../shared/theme/colors';
 import { radius } from '../../../shared/theme/radius';
 import { spacing } from '../../../shared/theme/spacing';
 import { typography } from '../../../shared/theme/typography';
-import { CurrencyText } from '../../../shared/ui/CurrencyText';
 
 export const BudgetProgressWidget: React.FC = () => {
   const { themeColors, isDark } = useAppTheme();
+  const router = useRouter();
   const snapshot = useDashboardStore((s) => s.snapshot);
 
   const budget = snapshot?.budgetProgress;
+  const monthlyLimit = budget?.totalMonthlyLimit ?? 0;
+  const currentSpent = budget?.totalSpent ?? 0;
+  const remaining = budget?.remainingAmount ?? 0;
+  const percentage = budget?.spentPercentage ?? 0;
 
-  const monthlyLimit = budget?.totalMonthlyLimit || 15000;
-  const currentSpent = budget?.totalSpent || 9450;
-  const remaining = budget?.remainingAmount || Math.max(0, monthlyLimit - currentSpent);
-  const percentage = budget?.spentPercentage || Math.round((currentSpent / monthlyLimit) * 100);
+  const noBudgetConfigured = monthlyLimit === 0;
 
   const getAlertColor = () => {
     if (percentage >= 90) return colors.status.danger;
@@ -26,47 +28,66 @@ export const BudgetProgressWidget: React.FC = () => {
     return colors.brand.coral;
   };
 
+  const formatCurrency = (n: number) =>
+    n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
   return (
     <View style={[styles.container, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
+      {/* Header */}
       <View style={styles.header}>
         <View style={styles.titleRow}>
           <PieChart size={18} color={colors.brand.plum} />
           <Text style={[styles.title, { color: themeColors.text }]}>Monthly Budget</Text>
         </View>
-        <View style={[styles.percentBadge, { backgroundColor: getAlertColor() + '20' }]}>
-          <Text style={[styles.percentText, { color: getAlertColor() }]}>{percentage}% spent</Text>
-        </View>
+        {!noBudgetConfigured && (
+          <View style={[styles.percentBadge, { backgroundColor: getAlertColor() + '20' }]}>
+            <Text style={[styles.percentText, { color: getAlertColor() }]}>{percentage}% spent</Text>
+          </View>
+        )}
       </View>
 
-      <View style={styles.statsRow}>
-        <View>
-          <Text style={[styles.subText, { color: themeColors.subtext }]}>Remaining Limit</Text>
-          <CurrencyText amount={remaining} style={[styles.remainingText, { color: themeColors.text }]} />
-        </View>
-        <View style={styles.rightStat}>
-          <Text style={[styles.subText, { color: themeColors.subtext }]}>Spent / Cap</Text>
-          <Text style={[styles.capText, { color: themeColors.subtext }]}>
-            ₱{currentSpent.toLocaleString()} / ₱{monthlyLimit.toLocaleString()}
+      {noBudgetConfigured ? (
+        /* No Budget Configured State */
+        <View style={styles.noBudgetWrap}>
+          <Text style={[styles.noBudgetText, { color: themeColors.subtext }]}>
+            No monthly budget configured yet.
           </Text>
+          <TouchableOpacity
+            style={[styles.setBudgetBtn, { borderColor: colors.brand.coral }]}
+            onPress={() => router.push('/(tabs)/expenses')}
+            activeOpacity={0.7}
+          >
+            <Plus size={14} color={colors.brand.coral} />
+            <Text style={styles.setBudgetBtnText}>Set Monthly Budget</Text>
+          </TouchableOpacity>
         </View>
-      </View>
+      ) : (
+        /* Active Budget State */
+        <>
+          <View style={styles.statsRow}>
+            <View style={styles.statBlock}>
+              <Text style={[styles.statLabel, { color: themeColors.subtext }]}>Remaining</Text>
+              <Text style={[styles.statValue, { color: themeColors.text }]}>₱{formatCurrency(remaining)}</Text>
+            </View>
+            <View style={styles.statBlock}>
+              <Text style={[styles.statLabel, { color: themeColors.subtext }]}>Spent</Text>
+              <Text style={[styles.statValue, { color: themeColors.text }]}>₱{formatCurrency(currentSpent)}</Text>
+            </View>
+            <View style={styles.statBlock}>
+              <Text style={[styles.statLabel, { color: themeColors.subtext }]}>Monthly Limit</Text>
+              <Text style={[styles.statValue, { color: themeColors.text }]}>₱{formatCurrency(monthlyLimit)}</Text>
+            </View>
+          </View>
 
-      <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F0EDF1' }]}>
-        <View
-          style={[
-            styles.progressBar,
-            { width: `${Math.min(percentage, 100)}%`, backgroundColor: getAlertColor() },
-          ]}
-        />
-      </View>
-
-      {percentage >= 75 && (
-        <View style={styles.alertNotice}>
-          <AlertCircle size={14} color={colors.status.warning} />
-          <Text style={[styles.alertNoticeText, { color: themeColors.subtext }]}>
-            You have crossed {percentage >= 90 ? '90%' : '75%'} of your monthly spending budget threshold.
-          </Text>
-        </View>
+          <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F0EDF1' }]}>
+            <View
+              style={[
+                styles.progressBar,
+                { width: `${Math.min(percentage, 100)}%`, backgroundColor: getAlertColor() },
+              ]}
+            />
+          </View>
+        </>
       )}
     </View>
   );
@@ -97,7 +118,7 @@ const styles = StyleSheet.create({
   },
   percentBadge: {
     paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
+    paddingVertical: 2,
     borderRadius: radius.full,
   },
   percentText: {
@@ -107,42 +128,49 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-end',
   },
-  subText: {
-    fontSize: typography.sizes.xs,
+  statBlock: {
+    flex: 1,
+    gap: 2,
   },
-  remainingText: {
-    fontSize: typography.sizes.xl,
-    fontWeight: '800',
-    marginTop: 2,
-  },
-  rightStat: {
-    alignItems: 'flex-end',
-  },
-  capText: {
-    fontSize: typography.sizes.xs,
+  statLabel: {
+    fontSize: 11,
     fontWeight: '600',
-    marginTop: 4,
+  },
+  statValue: {
+    fontSize: typography.sizes.sm,
+    fontWeight: '800',
   },
   progressTrack: {
     height: 8,
     borderRadius: 4,
     overflow: 'hidden',
-    marginTop: 4,
   },
   progressBar: {
     height: '100%',
     borderRadius: 4,
   },
-  alertNotice: {
+  noBudgetWrap: {
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    gap: spacing.xs,
+  },
+  noBudgetText: {
+    fontSize: typography.sizes.xs,
+    textAlign: 'center',
+  },
+  setBudgetBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
-    marginTop: 2,
+    gap: spacing.xxs,
+    borderWidth: 1,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.full,
   },
-  alertNoticeText: {
+  setBudgetBtnText: {
+    color: colors.brand.coral,
     fontSize: typography.sizes.xs,
-    flex: 1,
+    fontWeight: '700',
   },
 });

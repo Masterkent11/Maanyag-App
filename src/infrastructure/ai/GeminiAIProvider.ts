@@ -1,29 +1,32 @@
 import { GoogleGenAI } from '@google/genai';
-import { AIProvider } from './AIProvider';
-import { ParsedReceiptData } from '../../features/receipts/domain/Receipt';
 import { env } from '../../core/config/env';
 import { logger } from '../../core/logger';
+import { ParsedReceiptData } from '../../features/receipts/domain/Receipt';
 
-export class GeminiAIProvider implements AIProvider {
-  public name = 'Google Gemini API';
-
+export class GeminiAIProvider {
+  /**
+   * Extracts structured receipt data from raw OCR text using Gemini.
+   * Falls back to manual-review placeholder when API key is unconfigured.
+   */
   async extractReceiptData(ocrText: string): Promise<ParsedReceiptData> {
     if (!env.GEMINI_API_KEY) {
-      logger.warn('Gemini API key not configured, returning manual review fallback');
+      logger.warn('Gemini API key not configured, returning manual review fallback', {});
       return this.fallbackManualData();
     }
 
     try {
       const ai = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
       const prompt = `
-Extract structured financial information from this raw receipt OCR text in JSON format.
-Only return valid JSON with these exact keys:
-- merchant (string or null)
-- amount (number or null)
-- date (ISO format YYYY-MM-DD or null)
-- dueDate (ISO format YYYY-MM-DD or null)
-- referenceNumber (string or null)
-- category (one of: Electricity, Water, Internet, Grocery, Transportation, Food, Shopping, Healthcare, Education, Entertainment, Others)
+Extract data from this receipt OCR text and respond with valid JSON ONLY in this structure:
+{
+  "merchant": string | null,
+  "amount": number | null,
+  "date": "YYYY-MM-DD" | null,
+  "dueDate": "YYYY-MM-DD" | null,
+  "referenceNumber": string | null,
+  "accountNumber": string | null,
+  "category": "Electricity" | "Water" | "Internet" | "Grocery" | "Food" | "Shopping" | "Others"
+}
 
 OCR Text:
 ${ocrText}
@@ -31,20 +34,15 @@ ${ocrText}
 
       const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash',
-        contents: prompt,
+        contents: [prompt],
       });
 
-      const responseText = response.text || '';
-      const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-      
-      if (!jsonMatch) {
-        throw new Error('Gemini response did not contain JSON');
-      }
-
-      const parsed = JSON.parse(jsonMatch[0]);
+      const text = response.text || '';
+      const cleanJson = text.replace(/```json/g, '').replace(/```/g, '').trim();
+      const parsed = JSON.parse(cleanJson);
 
       return {
-        merchant: parsed.merchant || 'Unknown Merchant',
+        merchant: parsed.merchant || null,
         amount: typeof parsed.amount === 'number' ? parsed.amount : null,
         date: parsed.date || null,
         dueDate: parsed.dueDate || null,
@@ -60,18 +58,15 @@ ${ocrText}
     }
   }
 
+  /**
+   * Generates financial insights from expense data using Gemini.
+   * Returns an empty array when API key is unconfigured or the call fails.
+   * The presentation layer owns all empty-state messaging.
+   */
   async generateInsights(expenseData: { totalAmount: number; categories: Record<string, number> }): Promise<Array<{ title: string; description: string }>> {
     if (!env.GEMINI_API_KEY) {
-      return [
-        {
-          title: 'Food Spending Alert',
-          description: 'You spend 43% more on Food than last month. Consider cooking at home.',
-        },
-        {
-          title: 'Budget Savings Opportunity',
-          description: 'You can save ₱2,300 by reducing coffee and dining purchases.',
-        },
-      ];
+      logger.warn('Gemini API key unconfigured, returning empty insights array', {});
+      return [];
     }
 
     try {
@@ -81,33 +76,24 @@ Given this monthly spending summary:
 Total Spending: ₱${expenseData.totalAmount}
 Category Breakdown: ${JSON.stringify(expenseData.categories)}
 
-Generate 2 actionable, concise financial tips or alerts for the user. Return valid JSON array of objects with keys "title" and "description".
+Generate 2 actionable financial advice insights. Return valid JSON ONLY:
+[
+  { "title": string, "description": string }
+]
 `;
 
       const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash',
-        contents: prompt,
+        contents: [prompt],
       });
 
       const text = response.text || '';
-      const match = text.match(/\[[\s\S]*\]/);
-      if (match) {
-        return JSON.parse(match[0]);
-      }
-    } catch (err) {
-      logger.warn('GeminiAIProvider generateInsights fallback used', err);
+      const cleanJson = text.replace(/```json/g, '').replace(/```/g, '').trim();
+      return JSON.parse(cleanJson);
+    } catch (error) {
+      logger.error('GeminiAIProvider generateInsights failed', error);
+      return [];
     }
-
-    return [
-      {
-        title: 'Food Spending Alert',
-        description: 'You spend 43% more on Food than last month. Consider cooking at home.',
-      },
-      {
-        title: 'Budget Savings Opportunity',
-        description: 'You can save ₱2,300 by reducing coffee and dining purchases.',
-      },
-    ];
   }
 
   private fallbackManualData(): ParsedReceiptData {

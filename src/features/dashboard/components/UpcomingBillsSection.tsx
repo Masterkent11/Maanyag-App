@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, CalendarClock } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { CategoryIcon, BillCategory } from '../../../shared/ui/CategoryIcon';
+import { EmptyState } from '../../../shared/ui/EmptyState';
 import { labels } from '../../../shared/constants/labels';
 import { colors } from '../../../shared/theme/colors';
 import { dashboardStyles } from '../styles/dashboard.styles';
@@ -12,11 +13,7 @@ export const UpcomingBillsSection: React.FC = () => {
   const router = useRouter();
   const snapshot = useDashboardStore((s) => s.snapshot);
 
-  const bills = snapshot?.upcomingBills || [
-    { id: '1', merchantName: 'FIBECO', amount: 1840, status: 'DUE_TODAY', categoryKey: 'electricity', isUrgent: true },
-    { id: '2', merchantName: 'Bukidnon Water', amount: 420, status: 'UPCOMING', categoryKey: 'water', isUrgent: false },
-    { id: '3', merchantName: 'PLDT Home', amount: 1699, status: 'UPCOMING', categoryKey: 'internet', isUrgent: false },
-  ];
+  const bills = snapshot?.upcomingBills || [];
 
   return (
     <>
@@ -28,30 +25,38 @@ export const UpcomingBillsSection: React.FC = () => {
         </TouchableOpacity>
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={dashboardStyles.billsScrollContent}
-      >
-        {bills.map((bill) => (
-          <View
-            key={bill.id}
-            style={[dashboardStyles.billChip, bill.isUrgent && dashboardStyles.billChipUrgent]}
-          >
-            <View style={dashboardStyles.billTop}>
-              <CategoryIcon category={(bill.categoryKey as BillCategory) || 'general'} />
-              {bill.isUrgent && <View style={[dashboardStyles.dot, dashboardStyles.urgentDot]} />}
+      {bills.length === 0 ? (
+        <EmptyState
+          icon={CalendarClock}
+          title="No upcoming bill reminders"
+          subtitle="Scan a receipt or add a reminder to track upcoming due dates."
+        />
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={dashboardStyles.billsScrollContent}
+        >
+          {bills.map((bill) => (
+            <View
+              key={bill.id}
+              style={[dashboardStyles.billChip, bill.isUrgent && dashboardStyles.billChipUrgent]}
+            >
+              <View style={dashboardStyles.billTop}>
+                <CategoryIcon category={(bill.categoryKey as BillCategory) || 'general'} />
+                {bill.isUrgent && <View style={[dashboardStyles.dot, dashboardStyles.urgentDot]} />}
+              </View>
+              <Text style={dashboardStyles.merchantName} numberOfLines={1}>
+                {bill.merchantName}
+              </Text>
+              <Text style={[dashboardStyles.dueText, bill.isUrgent && dashboardStyles.urgentDueText]}>
+                {bill.status === 'DUE_TODAY' ? 'Due today' : bill.status === 'OVERDUE' ? 'Overdue' : 'Upcoming'}
+              </Text>
+              <Text style={dashboardStyles.billAmount}>₱{bill.amount.toLocaleString()}</Text>
             </View>
-            <Text style={dashboardStyles.merchantName} numberOfLines={1}>
-              {bill.merchantName}
-            </Text>
-            <Text style={[dashboardStyles.dueText, bill.isUrgent && dashboardStyles.urgentDueText]}>
-              {bill.status === 'DUE_TODAY' ? 'Due today' : bill.status === 'OVERDUE' ? 'Overdue' : 'Upcoming'}
-            </Text>
-            <Text style={dashboardStyles.billAmount}>₱{bill.amount.toLocaleString()}</Text>
-          </View>
-        ))}
-      </ScrollView>
+          ))}
+        </ScrollView>
+      )}
     </>
   );
 };

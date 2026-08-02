@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, Receipt } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { CategoryIcon, BillCategory } from '../../../shared/ui/CategoryIcon';
+import { CategoryIcon } from '../../../shared/ui/CategoryIcon';
+import { EmptyState } from '../../../shared/ui/EmptyState';
 import { labels } from '../../../shared/constants/labels';
 import { colors } from '../../../shared/theme/colors';
 import { dashboardStyles } from '../styles/dashboard.styles';
@@ -12,11 +13,7 @@ export const RecentReceiptsList: React.FC = () => {
   const router = useRouter();
   const snapshot = useDashboardStore((s) => s.snapshot);
 
-  const receipts = snapshot?.recentReceipts || [
-    { id: '1', merchant: 'FIBECO', category: 'electricity', amount: 1840, date: new Date(), referenceNumber: 'Ref 00219-4471' },
-    { id: '2', merchant: 'Globe Telecom', category: 'internet', amount: 1299, date: new Date(), referenceNumber: 'Ref GB-88291' },
-    { id: '3', merchant: 'Bukidnon Water District', category: 'water', amount: 420, date: new Date(Date.now() - 86400000), referenceNumber: 'Ref BWD-10432' },
-  ];
+  const receipts = snapshot?.recentReceipts || [];
 
   return (
     <>
@@ -28,22 +25,35 @@ export const RecentReceiptsList: React.FC = () => {
         </TouchableOpacity>
       </View>
 
-      <View style={dashboardStyles.listWrap}>
-        {receipts.map((item) => (
-          <TouchableOpacity key={item.id} style={dashboardStyles.listRow} activeOpacity={0.7} onPress={() => router.push('/(tabs)/vault')}>
-            <CategoryIcon category={item.category} />
-            <View style={dashboardStyles.rowMid}>
-              <Text style={dashboardStyles.mName}>{item.merchant}</Text>
-              <Text style={dashboardStyles.mCat}>{item.category}</Text>
-            </View>
-            <View style={dashboardStyles.rowRight}>
-              <Text style={dashboardStyles.rowAmt}>− ₱{item.amount.toLocaleString()}</Text>
-              <Text style={dashboardStyles.rowRef}>{item.referenceNumber}</Text>
-            </View>
-            <ChevronRight size={16} color={colors.neutral.gray} strokeWidth={2} />
-          </TouchableOpacity>
-        ))}
-      </View>
+      {receipts.length === 0 ? (
+        <EmptyState
+          icon={Receipt}
+          title="No archived receipts yet"
+          subtitle="Scan your first receipt to start building your spending history."
+        />
+      ) : (
+        <View style={dashboardStyles.listWrap}>
+          {receipts.map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              style={dashboardStyles.listRow}
+              activeOpacity={0.7}
+              onPress={() => router.push('/(tabs)/vault')}
+            >
+              <CategoryIcon category={item.category as any} />
+              <View style={dashboardStyles.rowMid}>
+                <Text style={dashboardStyles.mName}>{item.merchant}</Text>
+                <Text style={dashboardStyles.mCat}>{item.category}</Text>
+              </View>
+              <View style={dashboardStyles.rowRight}>
+                <Text style={dashboardStyles.rowAmt}>− ₱{item.amount.toLocaleString()}</Text>
+                <Text style={dashboardStyles.rowRef}>{item.referenceNumber}</Text>
+              </View>
+              <ChevronRight size={16} color={colors.neutral.gray} strokeWidth={2} />
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
     </>
   );
 };

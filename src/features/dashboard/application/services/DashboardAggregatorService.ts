@@ -36,19 +36,7 @@ export class DashboardAggregatorService {
       upcomingBills,
       recentReceipts,
       financialInsights,
-      subscriptionCandidates: [
-        {
-          candidateId: 'sub_cand_1',
-          merchantName: 'Netflix',
-          canonicalMerchantId: 'NETFLIX',
-          detectedMonthlyAmount: 549,
-          detectionSource: 'RECEIPT_OCR',
-          confidenceScore: 0.98,
-          status: 'PENDING',
-          lastBillingDate: new Date(),
-          nextEstimatedBillingDate: new Date(Date.now() + 1000 * 3600 * 24 * 30),
-        },
-      ],
+      subscriptionCandidates: [],
     };
   }
 }

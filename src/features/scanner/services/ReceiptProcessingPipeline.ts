@@ -43,12 +43,14 @@ export class ReceiptProcessingPipeline {
       parsed = await this.aiProvider.extractReceiptData(ocrText);
     }
 
+    const resolvedParsed = parsed!;
+
     // 6. Generate SHA256 Fingerprint
     const fingerprint = RuleEngine.generateFingerprint(
-      parsed.merchant,
-      parsed.amount,
-      parsed.referenceNumber,
-      parsed.date
+      resolvedParsed.merchant,
+      resolvedParsed.amount,
+      resolvedParsed.referenceNumber,
+      resolvedParsed.date
     );
 
     // 7. Check Duplicate Cache
@@ -65,7 +67,7 @@ export class ReceiptProcessingPipeline {
       cloudinaryUrl: cloudinaryResult.secure_url,
       cloudinaryPublicId: cloudinaryResult.public_id,
       ocrText,
-      parsed,
+      parsed: resolvedParsed,
       fingerprint,
       isDuplicate,
     };
