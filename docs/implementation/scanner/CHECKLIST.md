@@ -11,7 +11,7 @@ Updated by the implementing agent after each phase completes.
 |---|---|---|---|---|---|
 | Phase 1 | Camera Layer | ✅ COMPLETE | ✅ 0 errors | ✅ 32 pass | ✅ Passed |
 | Phase 2 | Processing Pipeline | ✅ COMPLETE | ✅ 0 errors | ✅ 35 pass | ✅ Passed |
-| Phase 3 | PDF Generation | ⬜ NOT STARTED | — | — | — |
+| Phase 3 | PDF Generation | ✅ COMPLETE | ✅ 0 errors | ✅ 41 pass | ✅ Passed |
 | Phase 4 | Local Persistence | ⬜ NOT STARTED | — | — | — |
 | Phase 5 | Dashboard Integration | ⬜ NOT STARTED | — | — | — |
 | Phase 6 | Offline Sync | ⬜ NOT STARTED | — | — | — |
@@ -79,17 +79,17 @@ Before starting any phase, verify:
 
 **Reference:** [03_PHASE_PDF_GENERATION.md](./03_PHASE_PDF_GENERATION.md)
 
-- [ ] `ReceiptPDFGenerator` service created at `src/features/scanner/services/ReceiptPDFGenerator.ts`.
-- [ ] PDF template includes: merchant, amount, date, dueDate, referenceNumber, OCR text, watermark.
-- [ ] File naming strategy: `{MERCHANT}_{DATE}_{REF}.pdf`.
-- [ ] PDF stored in `expo-file-system` `documentDirectory`.
-- [ ] `pdfPath` added to `Receipt` domain entity (nullable).
-- [ ] `pdfPath` added to `ScanReviewData`.
-- [ ] `ReceiptReviewModal` calls `ReceiptPDFGenerator.generate()` before `ConfirmAndSaveReceiptUseCase`.
-- [ ] PDF generation failure does not block confirmation.
-- [ ] `npm run typecheck` — ✅ 0 errors
-- [ ] `npm test` — ✅ all pass
-- [ ] 4+ new unit tests
+- [x] `ReceiptPDFGenerator` service created at `src/features/scanner/services/ReceiptPDFGenerator.ts`.
+- [x] PDF template includes: merchant, amount, date, dueDate, referenceNumber, OCR text, watermark.
+- [x] File naming strategy: `{MERCHANT}_{DATE}_{REF}.pdf`.
+- [x] PDF stored in `expo-file-system` `documentDirectory`.
+- [x] `pdfPath` added to `Receipt` domain entity (nullable).
+- [x] `pdfPath` added to `ScanReviewData`.
+- [x] `ReceiptReviewModal` calls `ReceiptPDFGenerator.generate()` before `ConfirmAndSaveReceiptUseCase`.
+- [x] PDF generation failure does not block confirmation.
+- [x] `npm run typecheck` — ✅ 0 errors
+- [x] `npm test` — ✅ all pass
+- [x] 6 new unit tests added (ReceiptPDFGenerator.test.ts)
 
 ---
 

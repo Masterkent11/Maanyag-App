@@ -5,6 +5,7 @@ export interface ScanReviewData {
   webpUri: string;
   cloudinaryUrl?: string;
   cloudinaryPublicId?: string;
+  pdfPath?: string | null;
   ocrText: string;
   parsed: {
     merchant: string | null;
