@@ -2,12 +2,12 @@ import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { colors, spacing, typography } from '../../../../shared/theme';
 import { useAppTheme } from '../../../../shared/providers/ThemeProvider';
+import { Button } from '../../../../shared/ui/Button';
 import { useOnboardingStore } from '../stores/onboardingStore';
 import { OnboardingViewModel } from '../view-models/OnboardingViewModel';
 import { authContainer } from '../../composition/AuthContainer';
 import { AuthIllustration } from '../components/AuthIllustration';
 import { AuthLayout } from '../components/AuthLayout';
-import { PrimaryButton } from '../components/PrimaryButton';
 
 const ONBOARDING_PAGES = [
   {
@@ -83,7 +83,7 @@ export const OnboardingScreen: React.FC = () => {
         ))}
       </View>
 
-      <PrimaryButton label={isLastPage ? 'Get Started' : 'Continue'} onPress={handleNext} />
+      <Button variant="primary" label={isLastPage ? 'Get Started' : 'Continue'} onPress={handleNext} />
     </AuthLayout>
   );
 };

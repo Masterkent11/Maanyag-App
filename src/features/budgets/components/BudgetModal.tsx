@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ScrollView } from 'react-native';
-import { X, Check, Trash2, PieChart } from 'lucide-react-native';
+import { Modal, View, Text, TouchableOpacity, StyleSheet, Alert, ScrollView } from 'react-native';
+import { X, Check, Trash2, PieChart, DollarSign } from 'lucide-react-native';
 import { useBudgetStore } from '../store/budget.store';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
+import { Input } from '../../../shared/ui/Input';
 import { CATEGORIES } from '../../../shared/constants/categories';
 import { colors } from '../../../shared/theme/colors';
 import { radius } from '../../../shared/theme/radius';
 import { spacing } from '../../../shared/theme/spacing';
 import { typography } from '../../../shared/theme/typography';
-
 import { AuthService } from '../../auth/services/AuthService';
 
 export const BudgetModal: React.FC = () => {
@@ -76,7 +76,7 @@ export const BudgetModal: React.FC = () => {
         <View style={[styles.card, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
           <View style={styles.headerRow}>
             <View style={styles.titleRow}>
-              <PieChart size={20} color={colors.brand.coral} />
+              <PieChart size={20} color={colors.brand.cta} />
               <Text style={[styles.title, { color: themeColors.text }]}>
                 {selectedBudget ? 'Edit Budget' : 'New Monthly Budget'}
               </Text>
@@ -99,15 +99,15 @@ export const BudgetModal: React.FC = () => {
                       styles.categoryChip,
                       {
                         backgroundColor: isSelected
-                          ? colors.brand.plum
+                          ? themeColors.primary
                           : isDark
                           ? 'rgba(255,255,255,0.06)'
-                          : '#F5F2F6',
-                        borderColor: isSelected ? colors.brand.plum : themeColors.border,
+                          : themeColors.surface,
+                        borderColor: isSelected ? themeColors.primary : themeColors.border,
                       },
                     ]}
                   >
-                    <Text style={[styles.categoryText, { color: isSelected ? '#FFFFFF' : themeColors.text }]}>
+                    <Text style={[styles.categoryText, { color: isSelected ? colors.text.inverse : themeColors.text }]}>
                       {cat.label}
                     </Text>
                   </TouchableOpacity>
@@ -115,18 +115,14 @@ export const BudgetModal: React.FC = () => {
               })}
             </View>
 
-            <Text style={[styles.label, { color: themeColors.subtext }]}>Monthly Spending Cap (₱)</Text>
-            <View style={[styles.inputGroup, { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : '#F5F2F6', borderColor: themeColors.border }]}>
-              <Text style={[styles.currencyPrefix, { color: themeColors.subtext }]}>₱</Text>
-              <TextInput
-                placeholder="0.00"
-                placeholderTextColor={themeColors.subtext}
-                keyboardType="numeric"
-                style={[styles.input, { color: themeColors.text }]}
-                value={monthlyLimit}
-                onChangeText={setMonthlyLimit}
-              />
-            </View>
+            <Input
+              label="Monthly Spending Cap (₱)"
+              placeholder="0.00"
+              keyboardType="numeric"
+              value={monthlyLimit}
+              onChangeText={setMonthlyLimit}
+              leftIcon={<DollarSign color={themeColors.subtext} size={18} />}
+            />
 
             <View style={styles.actionsRow}>
               {selectedBudget && (
@@ -134,8 +130,8 @@ export const BudgetModal: React.FC = () => {
                   <Trash2 size={20} color={colors.status.danger} />
                 </TouchableOpacity>
               )}
-              <TouchableOpacity onPress={handleSave} style={[styles.saveBtn, { backgroundColor: colors.brand.plum }]}>
-                <Check size={20} color="#FFFFFF" />
+              <TouchableOpacity onPress={handleSave} style={[styles.saveBtn, { backgroundColor: themeColors.primary }]}>
+                <Check size={20} color={colors.text.inverse} />
                 <Text style={styles.saveBtnText}>Save Budget</Text>
               </TouchableOpacity>
             </View>
@@ -175,7 +171,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   closeBtn: {
-    padding: spacing.xxs,
+    padding: spacing.xs / 2,
   },
   content: {
     gap: spacing.sm,
@@ -202,24 +198,6 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.xs,
     fontWeight: '600',
   },
-  inputGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    height: 52,
-  },
-  currencyPrefix: {
-    fontSize: typography.sizes.lg,
-    fontWeight: '700',
-    marginRight: spacing.xs,
-  },
-  input: {
-    flex: 1,
-    fontSize: typography.sizes.lg,
-    fontWeight: '700',
-  },
   actionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -244,7 +222,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   saveBtnText: {
-    color: '#FFFFFF',
+    color: colors.text.inverse,
     fontSize: typography.sizes.md,
     fontWeight: '700',
   },

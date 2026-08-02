@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import { View, Text, Modal, SafeAreaView, ScrollView, TextInput, TouchableOpacity } from 'react-native';
-import { X, AlertTriangle } from 'lucide-react-native';
+import { View, Text, Modal, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
+import { X, AlertTriangle, Building2, Hash, Calendar, DollarSign } from 'lucide-react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { reviewReceiptSchema, ReviewReceiptFormData } from '../validation/reviewSchema';
@@ -10,6 +10,8 @@ import { useAuth } from '../../auth/hooks/useAuth';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
 import { Button } from '../../../shared/ui/Button';
 import { Badge } from '../../../shared/ui/Badge';
+import { Input } from '../../../shared/ui/Input';
+import { ScanPresetsControl } from './ScanPresetsControl';
 import { labels } from '../../../shared/constants/labels';
 import { colors } from '../../../shared/theme/colors';
 import { scannerStyles } from '../styles/scanner.styles';
@@ -81,63 +83,66 @@ export const ReceiptReviewModal: React.FC = () => {
 
           {reviewData?.isDuplicate && (
             <View style={scannerStyles.dupBanner}>
-              <AlertTriangle size={18} color={colors.brand.coral} strokeWidth={2.5} />
+              <AlertTriangle size={18} color={colors.brand.cta} strokeWidth={2.5} />
               <Text style={scannerStyles.dupBannerText}>{labels.scanner.warningDuplicate}</Text>
             </View>
           )}
 
+          {/* Scanner Presets embedded in Review Step */}
+          <ScanPresetsControl />
+
           <View style={[scannerStyles.formCard, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
-            <Text style={scannerStyles.fieldLabel}>Merchant / Provider</Text>
             <Controller
               control={control}
               name="merchant"
               render={({ field: { onChange, value } }) => (
-                <TextInput
+                <Input
+                  label="Merchant / Provider"
                   value={value}
                   onChangeText={onChange}
-                  style={[scannerStyles.input, { color: themeColors.text, borderColor: themeColors.border, backgroundColor: themeColors.bg }]}
+                  error={errors.merchant?.message}
+                  leftIcon={<Building2 color={themeColors.subtext} size={18} />}
                 />
               )}
             />
-            {errors.merchant && <Text style={scannerStyles.errorText}>{errors.merchant.message}</Text>}
 
-            <Text style={scannerStyles.fieldLabel}>Extracted Amount (PHP)</Text>
             <Controller
               control={control}
               name="amount"
               render={({ field: { onChange, value } }) => (
-                <TextInput
+                <Input
+                  label="Extracted Amount (PHP)"
                   value={value}
                   onChangeText={onChange}
                   keyboardType="decimal-pad"
-                  style={[scannerStyles.input, { color: themeColors.text, borderColor: themeColors.border, backgroundColor: themeColors.bg }]}
+                  error={errors.amount?.message}
+                  leftIcon={<DollarSign color={themeColors.subtext} size={18} />}
                 />
               )}
             />
-            {errors.amount && <Text style={scannerStyles.errorText}>{errors.amount.message}</Text>}
 
-            <Text style={scannerStyles.fieldLabel}>Reference / Account Number</Text>
             <Controller
               control={control}
               name="referenceNumber"
               render={({ field: { onChange, value } }) => (
-                <TextInput
+                <Input
+                  label="Reference / Account Number"
                   value={value}
                   onChangeText={onChange}
-                  style={[scannerStyles.input, { color: themeColors.text, borderColor: themeColors.border, backgroundColor: themeColors.bg }]}
+                  leftIcon={<Hash color={themeColors.subtext} size={18} />}
                 />
               )}
             />
 
-            <Text style={scannerStyles.fieldLabel}>Due Date (YYYY-MM-DD)</Text>
             <Controller
               control={control}
               name="dueDate"
               render={({ field: { onChange, value } }) => (
-                <TextInput
+                <Input
+                  label="Due Date (YYYY-MM-DD)"
                   value={value}
                   onChangeText={onChange}
-                  style={[scannerStyles.input, { color: themeColors.text, borderColor: themeColors.border, backgroundColor: themeColors.bg }]}
+                  leftIcon={<Calendar color={themeColors.subtext} size={18} />}
                 />
               )}
             />

@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, Text, Modal, TextInput, TouchableOpacity } from 'react-native';
-import { X } from 'lucide-react-native';
+import { View, Text, Modal, TouchableOpacity } from 'react-native';
+import { X, DollarSign, Tag } from 'lucide-react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createExpenseSchema, CreateExpenseFormData } from '../validation/expenseSchema';
@@ -9,10 +9,10 @@ import { useExpenseStore } from '../store/expense.store';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
 import { Button } from '../../../shared/ui/Button';
+import { Input } from '../../../shared/ui/Input';
 import { labels } from '../../../shared/constants/labels';
 import { expenseStyles } from '../styles/expense.styles';
 import { spacing } from '../../../shared/theme/spacing';
-
 import { AuthService } from '../../auth/services/AuthService';
 
 export const ExpenseModal: React.FC = () => {
@@ -68,32 +68,30 @@ export const ExpenseModal: React.FC = () => {
             control={control}
             name="title"
             render={({ field: { onChange, value } }) => (
-              <TextInput
+              <Input
                 placeholder={labels.expenses.titlePlaceholder}
-                placeholderTextColor={themeColors.subtext}
                 value={value}
                 onChangeText={onChange}
-                style={[expenseStyles.input, { color: themeColors.text, borderColor: themeColors.border, backgroundColor: themeColors.bg }]}
+                error={errors.title?.message}
+                leftIcon={<Tag color={themeColors.subtext} size={18} />}
               />
             )}
           />
-          {errors.title && <Text style={expenseStyles.errorText}>{errors.title.message}</Text>}
 
           <Controller
             control={control}
             name="amount"
             render={({ field: { onChange, value } }) => (
-              <TextInput
+              <Input
                 placeholder={labels.expenses.amountPlaceholder}
-                placeholderTextColor={themeColors.subtext}
                 keyboardType="decimal-pad"
                 value={value}
                 onChangeText={onChange}
-                style={[expenseStyles.input, { color: themeColors.text, borderColor: themeColors.border, backgroundColor: themeColors.bg }]}
+                error={errors.amount?.message}
+                leftIcon={<DollarSign color={themeColors.subtext} size={18} />}
               />
             )}
           />
-          {errors.amount && <Text style={expenseStyles.errorText}>{errors.amount.message}</Text>}
 
           <View style={expenseStyles.modalBtnRow}>
             <Button

@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { User, CheckSquare, Square } from 'lucide-react-native';
 import { colors, radius, spacing, typography, border } from '../../../../shared/theme';
 import { useAppTheme } from '../../../../shared/providers/ThemeProvider';
+import { Button } from '../../../../shared/ui/Button';
 import { registerSchema, RegisterFormData } from '../../application/validators/authSchemas';
 import { PasswordPolicy } from '../../application/policies/PasswordPolicy';
 import { SignUpViewModel } from '../view-models/SignUpViewModel';
@@ -18,8 +19,6 @@ import { AuthHeader } from '../components/AuthHeader';
 import { AuthFooter } from '../components/AuthFooter';
 import { EmailField } from '../components/forms/EmailField';
 import { PasswordField } from '../components/forms/PasswordField';
-import { PrimaryButton } from '../components/PrimaryButton';
-import { GoogleButton } from '../components/GoogleButton';
 import { Divider } from '../components/Divider';
 import { ErrorBanner } from '../components/ErrorBanner';
 
@@ -62,7 +61,7 @@ export const SignUpScreen: React.FC = () => {
 
       <ErrorBanner message={error} />
 
-      <GoogleButton onPress={SignInViewModel.submitGoogleSignIn} disabled={isLoading} label="Sign up with Google" />
+      <Button variant="google" label="Sign up with Google" onPress={SignInViewModel.submitGoogleSignIn} disabled={isLoading} />
 
       <Divider label="OR REGISTER WITH EMAIL" />
 
@@ -78,7 +77,7 @@ export const SignUpScreen: React.FC = () => {
                 styles.inputWrapper,
                 {
                   backgroundColor: themeColors.card,
-                  borderColor: fieldError ? '#EF8767' : themeColors.border,
+                  borderColor: fieldError ? colors.status.danger : themeColors.border,
                 },
               ]}
             >
@@ -119,10 +118,10 @@ export const SignUpScreen: React.FC = () => {
                 styles.strengthBarFill,
                 { width: `${(strength.score / 4) * 100}%` },
                 strength.score <= 1
-                  ? { backgroundColor: colors.brand.coral }
+                  ? { backgroundColor: colors.brand.cta }
                   : strength.score === 2
-                  ? { backgroundColor: '#F59E0B' }
-                  : { backgroundColor: '#34D399' },
+                  ? { backgroundColor: colors.status.warning }
+                  : { backgroundColor: colors.status.success },
               ]}
             />
           </View>
@@ -145,7 +144,7 @@ export const SignUpScreen: React.FC = () => {
           <View style={styles.termsContainer}>
             <TouchableOpacity onPress={() => onChange(!value)} activeOpacity={0.7} style={styles.checkboxRow}>
               {value ? (
-                <CheckSquare color={colors.brand.coral} size={20} />
+                <CheckSquare color={colors.brand.cta} size={20} />
               ) : (
                 <Square color={themeColors.subtext} size={20} />
               )}
@@ -159,7 +158,7 @@ export const SignUpScreen: React.FC = () => {
         )}
       />
 
-      <PrimaryButton label="Complete Sign Up" onPress={handleSubmit(onSubmit)} isLoading={isLoading} />
+      <Button variant="primary" label="Complete Sign Up" onPress={handleSubmit(onSubmit)} isLoading={isLoading} />
 
       <AuthFooter
         promptText="Already have an account?"
@@ -196,7 +195,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     ...typography.caption,
-    color: colors.brand.coral,
+    color: colors.status.danger,
     marginTop: 4,
   },
   strengthContainer: {
@@ -235,7 +234,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   linkText: {
-    color: colors.brand.coral,
+    color: colors.brand.cta,
     fontWeight: '700',
   },
 });

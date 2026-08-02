@@ -1,77 +1,74 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
 import { colors, spacing, typography } from '../../../../shared/theme';
-import { verificationSchema, VerificationFormData } from '../../application/validators/authSchemas';
-import { useVerification } from '../hooks/useVerification';
+import { useAppTheme } from '../../../../shared/providers/ThemeProvider';
+import { Button } from '../../../../shared/ui/Button';
+import { useAuthStore } from '../stores/authStore';
+import { useLoadingStore } from '../stores/loadingStore';
 import { useNavigationStore } from '../stores/navigationStore';
+import { authContainer } from '../../composition/AuthContainer';
 import { AuthLayout } from '../components/AuthLayout';
 import { AuthHeader } from '../components/AuthHeader';
-import { OTPInput } from '../components/OTPInput';
-import { PrimaryButton } from '../components/PrimaryButton';
+import { OTPField } from '../components/forms/OTPField';
 import { ErrorBanner } from '../components/ErrorBanner';
 
 export const VerificationScreen: React.FC = () => {
-  const { verifyOtp, resendOtp, isLoading, error } = useVerification();
+  const { themeColors } = useAppTheme();
+  const isLoading = useLoadingStore((s) => s.isLoading);
+  const error = useAuthStore((s) => s.error);
 
-  const email = useNavigationStore((s) => s.pendingVerificationEmail);
-  const type = useNavigationStore((s) => s.verificationType);
-  const countdownSeconds = useNavigationStore((s) => s.countdownSeconds);
-  const setCountdownSeconds = useNavigationStore((s) => s.setCountdownSeconds);
+  const pendingVerificationEmail = useNavigationStore((s) => s.pendingVerificationEmail);
+  const verificationType = useNavigationStore((s) => s.verificationType);
 
-  const { control, handleSubmit } = useForm<VerificationFormData>({
-    resolver: zodResolver(verificationSchema),
+  const { control, handleSubmit } = useForm<{ code: string }>({
     defaultValues: { code: '' },
   });
 
-  useEffect(() => {
-    if (countdownSeconds <= 0) return;
+  const otpType = verificationType === 'recovery' ? 'recovery' : 'signup';
 
-    const timer = setInterval(() => {
-      setCountdownSeconds((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
+  const onSubmit = async (data: { code: string }) => {
+    if (!pendingVerificationEmail) return;
 
-    return () => clearInterval(timer);
-  }, [countdownSeconds, setCountdownSeconds]);
+    const res = await authContainer.verifyOTPUseCase.execute(
+      pendingVerificationEmail,
+      data.code,
+      otpType
+    );
 
-  const onSubmit = async (data: VerificationFormData) => {
-    const success = await verifyOtp(email || '', data.code, type);
-    if (success) {
-      router.replace('/(tabs)');
+    if (res.isSuccess) {
+      if (otpType === 'recovery') {
+        authContainer.navigationService.navigate('/auth/reset-password');
+      } else {
+        authContainer.navigationService.replace('/(tabs)');
+      }
     }
   };
 
-  const handleResend = async () => {
-    if (countdownSeconds > 0) return;
-    const success = await resendOtp(email || '', type === 'recovery' ? 'recovery' : 'signup');
-    if (success) {
-      setCountdownSeconds(60);
-    }
+  const handleResendCode = async () => {
+    if (!pendingVerificationEmail) return;
+    await authContainer.resendOTPUseCase.execute(pendingVerificationEmail, otpType);
   };
 
   return (
     <AuthLayout>
       <AuthHeader
         title="Verify Code"
-        subtitle={`Enter the 6-digit code sent to ${email || 'your email'}`}
+        subtitle={`Enter the 6-digit code sent to ${pendingVerificationEmail || 'your email'}`}
         showBack
-        onBackPress={() => router.back()}
+        onBackPress={() => authContainer.navigationService.back()}
       />
 
       <ErrorBanner message={error} />
 
-      <OTPInput control={control} name="code" />
+      <OTPField control={control} name="code" />
 
-      <PrimaryButton label="Verify & Continue" onPress={handleSubmit(onSubmit)} isLoading={isLoading} />
+      <Button variant="primary" label="Verify & Continue" onPress={handleSubmit(onSubmit)} isLoading={isLoading} />
 
-      <View style={styles.resendRow}>
-        <Text style={styles.resendPrompt}>Didn't receive a code? </Text>
-        <TouchableOpacity onPress={handleResend} disabled={countdownSeconds > 0} activeOpacity={0.8}>
-          <Text style={[styles.resendAction, countdownSeconds > 0 && styles.disabledText]}>
-            {countdownSeconds > 0 ? `Resend in ${countdownSeconds}s` : 'Resend Code'}
-          </Text>
+      <View style={styles.resendContainer}>
+        <Text style={[styles.resendPrompt, { color: themeColors.subtext }]}>Didn't receive the code? </Text>
+        <TouchableOpacity onPress={handleResendCode} disabled={isLoading} activeOpacity={0.8}>
+          <Text style={styles.resendAction}>Resend Code</Text>
         </TouchableOpacity>
       </View>
     </AuthLayout>
@@ -79,22 +76,18 @@ export const VerificationScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  resendRow: {
+  resendContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: spacing.lg,
+    marginTop: spacing.xl,
   },
   resendPrompt: {
     ...typography.caption,
-    color: 'rgba(255, 255, 255, 0.7)',
   },
   resendAction: {
     ...typography.caption,
-    color: colors.brand.coral,
     fontWeight: '700',
-  },
-  disabledText: {
-    color: 'rgba(255, 255, 255, 0.4)',
+    color: colors.brand.cta,
   },
 });

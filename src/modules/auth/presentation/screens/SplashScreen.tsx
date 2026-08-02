@@ -1,11 +1,14 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Sparkles } from 'lucide-react-native';
+import * as ExpoSplashScreen from 'expo-splash-screen';
 import { useAppTheme } from '../../../../shared/providers/ThemeProvider';
 import { colors, spacing, typography } from '../../../../shared/theme';
 import { AuthViewModel } from '../view-models/AuthViewModel';
 import { AuthStatus } from '../../domain/enums/AuthStatus';
 import { authContainer } from '../../composition/AuthContainer';
+
+ExpoSplashScreen.preventAutoHideAsync().catch(() => {});
 
 export const SplashScreen: React.FC = () => {
   const { themeColors } = useAppTheme();
@@ -14,18 +17,20 @@ export const SplashScreen: React.FC = () => {
     let mounted = true;
 
     async function init() {
-      await new Promise((res) => setTimeout(res, 800));
+      await new Promise((res) => setTimeout(res, 600));
 
       const status = await AuthViewModel.restoreSession();
 
-      if (!mounted) return;
+      if (mounted) {
+        await ExpoSplashScreen.hideAsync().catch(() => {});
 
-      if (status === AuthStatus.AUTHENTICATED) {
-        authContainer.navigationService.replace('/(tabs)');
-      } else if (status === AuthStatus.ONBOARDING_REQUIRED) {
-        authContainer.navigationService.replace('/auth/onboarding');
-      } else {
-        authContainer.navigationService.replace('/auth/welcome');
+        if (status === AuthStatus.AUTHENTICATED) {
+          authContainer.navigationService.replace('/(tabs)');
+        } else if (status === AuthStatus.ONBOARDING_REQUIRED) {
+          authContainer.navigationService.replace('/auth/onboarding');
+        } else {
+          authContainer.navigationService.replace('/auth/welcome');
+        }
       }
     }
 

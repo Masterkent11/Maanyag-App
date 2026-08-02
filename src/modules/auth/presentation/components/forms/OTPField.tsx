@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Controller, Control, FieldValues, Path } from 'react-hook-form';
 import { useAppTheme } from '../../../../../shared/providers/ThemeProvider';
-import { spacing, radius, typography, border } from '../../../../../shared/theme';
+import { colors, spacing, radius, typography, border } from '../../../../../shared/theme';
 
 interface OTPFieldProps<T extends FieldValues> {
   control: Control<T>;
@@ -31,9 +31,9 @@ export function OTPField<T extends FieldValues>({ control, name }: OTPFieldProps
                     {
                       backgroundColor: themeColors.card,
                       borderColor: digits[index]
-                        ? '#EF8767'
+                        ? colors.brand.cta
                         : error
-                        ? '#EF8767'
+                        ? colors.status.danger
                         : themeColors.border,
                     },
                   ]}
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     ...typography.caption,
-    color: '#EF8767',
+    color: colors.status.danger,
     marginTop: spacing.xs,
   },
 });

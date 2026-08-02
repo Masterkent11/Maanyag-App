@@ -1,9 +1,8 @@
-import React from 'react';
 import { Tabs } from 'expo-router';
-import { Compass, Receipt, Camera, BarChart3, User } from 'lucide-react-native';
+import { BarChart3, Camera, Compass, Receipt, User } from 'lucide-react-native';
+import { StyleSheet, View } from 'react-native';
 import { useAppTheme } from '../../shared/providers/ThemeProvider';
 import { colors } from '../../shared/theme/colors';
-import { View, StyleSheet } from 'react-native';
 
 export default function TabsLayout() {
   const { themeColors } = useAppTheme();

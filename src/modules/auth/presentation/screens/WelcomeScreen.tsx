@@ -3,12 +3,9 @@ import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Sparkles } from 'lucide-react-native';
 import { useAppTheme } from '../../../../shared/providers/ThemeProvider';
 import { colors, radius, spacing, typography, opacity, border } from '../../../../shared/theme';
+import { Button } from '../../../../shared/ui/Button';
 import { WelcomeViewModel } from '../view-models/WelcomeViewModel';
 import { AuthLayout } from '../components/AuthLayout';
-import { PrimaryButton } from '../components/PrimaryButton';
-import { GoogleButton } from '../components/GoogleButton';
-import { AppleButton } from '../components/AppleButton';
-import { SecondaryButton } from '../components/SecondaryButton';
 import { Divider } from '../components/Divider';
 
 export const WelcomeScreen: React.FC = () => {
@@ -27,13 +24,13 @@ export const WelcomeScreen: React.FC = () => {
         </Text>
       </View>
 
-      <GoogleButton onPress={WelcomeViewModel.onContinueWithGoogle} />
-      <AppleButton onPress={WelcomeViewModel.onContinueWithApple} />
+      <Button variant="google" label="Continue with Google" onPress={WelcomeViewModel.onContinueWithGoogle} />
+      <Button variant="apple" label="Continue with Apple" onPress={WelcomeViewModel.onContinueWithApple} />
 
       <Divider label="OR" />
 
-      <PrimaryButton label="Continue with Email" onPress={WelcomeViewModel.onContinueWithEmail} />
-      <SecondaryButton label="Create New Account" onPress={WelcomeViewModel.onCreateAccount} />
+      <Button variant="primary" label="Continue with Email" onPress={WelcomeViewModel.onContinueWithEmail} />
+      <Button variant="secondary" label="Create New Account" onPress={WelcomeViewModel.onCreateAccount} />
 
       {/* Try Demo Mode Button */}
       <TouchableOpacity

@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { colors, spacing, typography } from '../../../../shared/theme';
 import { useAppTheme } from '../../../../shared/providers/ThemeProvider';
+import { Button } from '../../../../shared/ui/Button';
 import { loginSchema, LoginFormData } from '../../application/validators/authSchemas';
 import { SignInViewModel } from '../view-models/SignInViewModel';
 import { useAuthStore } from '../stores/authStore';
@@ -15,9 +16,6 @@ import { AuthHeader } from '../components/AuthHeader';
 import { AuthFooter } from '../components/AuthFooter';
 import { EmailField } from '../components/forms/EmailField';
 import { PasswordField } from '../components/forms/PasswordField';
-import { PrimaryButton } from '../components/PrimaryButton';
-import { GoogleButton } from '../components/GoogleButton';
-import { AppleButton } from '../components/AppleButton';
 import { Divider } from '../components/Divider';
 import { ErrorBanner } from '../components/ErrorBanner';
 
@@ -49,8 +47,8 @@ export const SignInScreen: React.FC = () => {
 
       <ErrorBanner message={error} />
 
-      <GoogleButton onPress={SignInViewModel.submitGoogleSignIn} disabled={isLoading} />
-      <AppleButton onPress={SignInViewModel.submitAppleSignIn} disabled={isLoading} />
+      <Button variant="google" label="Continue with Google" onPress={SignInViewModel.submitGoogleSignIn} disabled={isLoading} />
+      <Button variant="apple" label="Continue with Apple" onPress={SignInViewModel.submitAppleSignIn} disabled={isLoading} />
 
       <Divider label="OR WITH EMAIL" />
 
@@ -71,7 +69,7 @@ export const SignInScreen: React.FC = () => {
         <Text style={styles.forgotText}>Forgot Password?</Text>
       </TouchableOpacity>
 
-      <PrimaryButton label="Sign In" onPress={handleSubmit(onSubmit)} isLoading={isLoading} />
+      <Button variant="primary" label="Sign In" onPress={handleSubmit(onSubmit)} isLoading={isLoading} />
 
       <AuthFooter
         promptText="Don't have an account?"
