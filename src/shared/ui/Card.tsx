@@ -3,7 +3,7 @@ import { View, StyleSheet, ViewStyle } from 'react-native';
 import { useAppTheme } from '../providers/ThemeProvider';
 import { radius } from '../theme/radius';
 import { spacing } from '../theme/spacing';
-import { elevation } from '../theme/elevation';
+import { border } from '../theme/border';
 
 interface CardProps {
   children: React.ReactNode;
@@ -12,7 +12,7 @@ interface CardProps {
 }
 
 export const Card: React.FC<CardProps> = ({ children, style, elevated = true }) => {
-  const { themeColors } = useAppTheme();
+  const { themeColors, shadows } = useAppTheme();
 
   return (
     <View
@@ -22,7 +22,7 @@ export const Card: React.FC<CardProps> = ({ children, style, elevated = true }) 
           backgroundColor: themeColors.card,
           borderColor: themeColors.border,
         },
-        elevated && elevation.md,
+        elevated && shadows.sm,
         style,
       ]}
     >
@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
     padding: spacing.md,
-    borderWidth: 1,
+    borderWidth: border.thin,
     marginVertical: spacing.xs,
   },
 });

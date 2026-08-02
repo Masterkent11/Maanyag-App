@@ -2,8 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { LucideIcon } from 'lucide-react-native';
 import { useAppTheme } from '../providers/ThemeProvider';
-import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
+import { radius } from '../theme/radius';
 
 interface EmptyStateProps {
   icon: LucideIcon;
@@ -16,8 +16,8 @@ export const EmptyState: React.FC<EmptyStateProps> = ({ icon: Icon, title, subti
 
   return (
     <View style={styles.wrap}>
-      <View style={styles.iconWrap}>
-        <Icon size={32} color={colors.brand.mauve} strokeWidth={1.8} />
+      <View style={[styles.iconWrap, { backgroundColor: themeColors.surface }]}>
+        <Icon size={32} color={themeColors.accent} strokeWidth={1.8} />
       </View>
       <Text style={[styles.title, { color: themeColors.text }]}>{title}</Text>
       {subtitle && <Text style={[styles.subtitle, { color: themeColors.subtext }]}>{subtitle}</Text>}
@@ -34,8 +34,7 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 72,
     height: 72,
-    borderRadius: 36,
-    backgroundColor: '#F3ECF5',
+    borderRadius: radius.full,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: spacing.md,

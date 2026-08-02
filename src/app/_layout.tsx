@@ -3,31 +3,20 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { AppQueryProvider } from '../shared/providers/QueryProvider';
 import { ThemeProvider } from '../shared/providers/ThemeProvider';
-import { useAuth } from '../features/auth/hooks/useAuth';
+import { useAuthListener } from '../modules/auth/presentation/hooks/useAuthListener';
 
-// Keep the splash screen visible while we fetch resources & initialize SQLite
-SplashScreen.preventAutoHideAsync().catch(() => {
-  /* ignore reload error */
-});
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function RootLayoutNav() {
-  const initializeAuth = useAuth((s) => s.initializeAuth);
+  useAuthListener();
 
   useEffect(() => {
-    async function prepare() {
-      try {
-        await initializeAuth();
-      } catch (e) {
-        console.warn('Initialization error on app launch:', e);
-      } finally {
-        await SplashScreen.hideAsync().catch(() => {});
-      }
-    }
-    prepare();
+    SplashScreen.hideAsync().catch(() => {});
   }, []);
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="auth" />
       <Stack.Screen name="(tabs)" />
     </Stack>
   );

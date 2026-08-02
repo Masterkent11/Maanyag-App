@@ -4,6 +4,7 @@ import { colors } from '../theme/colors';
 import { radius } from '../theme/radius';
 import { spacing } from '../theme/spacing';
 import { typography } from '../theme/typography';
+import { border } from '../theme/border';
 
 interface BadgeProps {
   label: string;
@@ -16,12 +17,18 @@ export const Badge: React.FC<BadgeProps> = ({ label, variant = 'neutral', colorO
   const getBadgeColor = () => {
     if (colorOverride) return colorOverride;
     switch (variant) {
-      case 'success': return colors.utility.success;
-      case 'warning': return colors.utility.warning;
-      case 'danger': return colors.utility.danger;
-      case 'info': return colors.utility.info;
-      case 'utility': return colors.brand.primary;
-      default: return colors.neutral.subtextLight;
+      case 'success':
+        return colors.status.success;
+      case 'warning':
+        return colors.status.warning;
+      case 'danger':
+        return colors.status.danger;
+      case 'info':
+        return colors.status.info;
+      case 'utility':
+        return colors.brand.primary;
+      default:
+        return colors.text.secondary;
     }
   };
 
@@ -37,9 +44,9 @@ export const Badge: React.FC<BadgeProps> = ({ label, variant = 'neutral', colorO
 const styles = StyleSheet.create({
   badge: {
     paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
+    paddingVertical: spacing.xs / 2,
     borderRadius: radius.full,
-    borderWidth: 1,
+    borderWidth: border.thin,
     alignSelf: 'flex-start',
   },
   text: {

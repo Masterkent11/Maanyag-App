@@ -4,11 +4,13 @@ import { colors } from '../theme/colors';
 import { radius } from '../theme/radius';
 import { spacing } from '../theme/spacing';
 import { typography } from '../theme/typography';
+import { border } from '../theme/border';
+import { opacity } from '../theme/opacity';
 
 interface ButtonProps {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'accent' | 'outline';
+  variant?: 'primary' | 'secondary' | 'accent' | 'outline' | 'ghost' | 'danger';
   loading?: boolean;
   disabled?: boolean;
   style?: ViewStyle;
@@ -25,29 +27,46 @@ export const Button: React.FC<ButtonProps> = ({
   textStyle,
 }) => {
   const getBackgroundColor = () => {
-    if (disabled) return colors.neutral.subtextLight;
+    if (disabled) return colors.text.disabled;
     switch (variant) {
-      case 'primary': return colors.brand.primary;
-      case 'accent': return colors.brand.accent;
-      case 'secondary': return colors.neutral.cardDark;
-      case 'outline': return 'transparent';
+      case 'primary':
+        return colors.brand.primary;
+      case 'accent':
+        return colors.brand.cta;
+      case 'secondary':
+        return colors.background.card;
+      case 'outline':
+      case 'ghost':
+        return 'transparent';
+      case 'danger':
+        return colors.status.danger;
     }
   };
 
   const getTextColor = () => {
-    if (variant === 'outline') return colors.brand.primary;
-    return '#FFFFFF';
+    if (disabled) return colors.text.inverse;
+    if (variant === 'secondary' || variant === 'outline') return colors.brand.primary;
+    if (variant === 'ghost') return colors.text.primary;
+    return colors.text.inverse;
+  };
+
+  const getBorderColor = () => {
+    if (variant === 'secondary' || variant === 'outline') return colors.brand.primary;
+    return 'transparent';
   };
 
   return (
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled || loading}
-      activeOpacity={0.8}
+      activeOpacity={opacity.pressed}
       style={[
         styles.button,
-        { backgroundColor: getBackgroundColor() },
-        variant === 'outline' && { borderWidth: 1.5, borderColor: colors.brand.primary },
+        {
+          backgroundColor: getBackgroundColor(),
+          borderColor: getBorderColor(),
+          borderWidth: getBorderColor() !== 'transparent' ? border.thin : border.none,
+        },
         style,
       ]}
     >
@@ -63,7 +82,7 @@ export const Button: React.FC<ButtonProps> = ({
 const styles = StyleSheet.create({
   button: {
     height: 48,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,

@@ -1,10 +1,18 @@
-import { create } from 'zustand';
-import { User } from '../domain/User';
-import { AuthService } from '../services/AuthService';
-import { logger } from '../../../core/logger';
+import { useAuthStore } from '../../../modules/auth/presentation/stores/authStore';
+import { useLoadingStore } from '../../../modules/auth/presentation/stores/loadingStore';
+import { AuthViewModel } from '../../../modules/auth/presentation/view-models/AuthViewModel';
 
-interface AuthState {
-  user: User | null;
+export interface LegacyUser {
+  id: string;
+  email: string;
+  displayName?: string;
+  avatarUrl?: string;
+  currency?: string;
+  isAnonymous?: boolean;
+}
+
+export interface LegacyAuthState {
+  user: LegacyUser | null;
   isLoading: boolean;
   isAuthModalOpen: boolean;
   initializeAuth: () => Promise<void>;
@@ -12,83 +20,55 @@ interface AuthState {
   signUpWithEmail: (email: string, pass: string, name?: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
-  updateProfile: (updates: Partial<{ displayName: string; avatarUrl: string; currency: string; language: string }>) => Promise<void>;
+  updateProfile: (updates?: any) => Promise<void>;
   signOut: () => Promise<void>;
   openAuthModal: () => void;
   closeAuthModal: () => void;
 }
 
-export const useAuth = create<AuthState>((set, get) => ({
-  user: null,
-  isLoading: true,
-  isAuthModalOpen: false,
+export function useAuth<T = LegacyAuthState>(selector?: (state: LegacyAuthState) => T): T {
+  const user = useAuthStore((s) => s.user);
+  const isLoading = useLoadingStore((s) => s.isLoading);
 
-  initializeAuth: async () => {
-    try {
-      set({ isLoading: true });
-      const user = await AuthService.getCurrentUser();
-      set({ user, isLoading: false });
-    } catch (err) {
-      logger.error('Failed initializing auth session', err);
-      const fallbackUser = await AuthService.getOrCreateAnonymousUser();
-      set({ user: fallbackUser, isLoading: false });
-    }
-  },
+  const state: LegacyAuthState = {
+    user: user
+      ? {
+          id: user.id,
+          email: user.email,
+          displayName: user.displayName,
+          avatarUrl: user.avatarUrl,
+          currency: user.currency,
+          isAnonymous: false,
+        }
+      : null,
+    isLoading,
+    isAuthModalOpen: false,
+    initializeAuth: async () => {
+      await AuthViewModel.restoreSession();
+    },
+    signInWithEmail: async (email: string, pass: string) => {
+      await AuthViewModel.signIn(email, pass);
+    },
+    signUpWithEmail: async (email: string, pass: string, name?: string) => {
+      await AuthViewModel.signUp(name || '', email, pass);
+    },
+    signInWithGoogle: async () => {
+      await AuthViewModel.googleLogin();
+    },
+    resetPassword: async (email: string) => {
+      await AuthViewModel.forgotPassword(email);
+    },
+    updateProfile: async () => {},
+    signOut: async () => {
+      await AuthViewModel.logout();
+    },
+    openAuthModal: () => {},
+    closeAuthModal: () => {},
+  };
 
-  signInWithEmail: async (email: string, pass: string) => {
-    set({ isLoading: true });
-    try {
-      const user = await AuthService.signInWithEmail(email, pass);
-      set({ user, isLoading: false, isAuthModalOpen: false });
-    } catch (err) {
-      set({ isLoading: false });
-      throw err;
-    }
-  },
+  if (typeof selector === 'function') {
+    return selector(state);
+  }
 
-  signUpWithEmail: async (email: string, pass: string, name?: string) => {
-    set({ isLoading: true });
-    try {
-      const user = await AuthService.signUpWithEmail(email, pass, name);
-      set({ user, isLoading: false, isAuthModalOpen: false });
-    } catch (err) {
-      set({ isLoading: false });
-      throw err;
-    }
-  },
-
-  signInWithGoogle: async () => {
-    set({ isLoading: true });
-    try {
-      const user = await AuthService.signInWithGoogle();
-      if (user) {
-        set({ user, isLoading: false, isAuthModalOpen: false });
-      } else {
-        set({ isLoading: false });
-      }
-    } catch (err) {
-      set({ isLoading: false });
-      throw err;
-    }
-  },
-
-  resetPassword: async (email: string) => {
-    await AuthService.resetPassword(email);
-  },
-
-  updateProfile: async (updates) => {
-    const currentUser = get().user;
-    if (!currentUser) return;
-    const updatedUser = await AuthService.updateProfile(currentUser.id, updates);
-    set({ user: updatedUser });
-  },
-
-  signOut: async () => {
-    set({ isLoading: true });
-    const user = await AuthService.signOut();
-    set({ user, isLoading: false });
-  },
-
-  openAuthModal: () => set({ isAuthModalOpen: true }),
-  closeAuthModal: () => set({ isAuthModalOpen: false }),
-}));
+  return state as unknown as T;
+}

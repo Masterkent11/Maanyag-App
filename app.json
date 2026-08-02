@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Maanyag",
-    "slug": "maanyag-app",
+    "slug": "maanyag",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -44,7 +44,13 @@
         }
       ],
       "expo-sqlite"
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "4acfba64-e1be-4eb2-b307-04e2e211095b"
+      }
+    },
+    "owner": "maanyag-team"
   }
 }
-
