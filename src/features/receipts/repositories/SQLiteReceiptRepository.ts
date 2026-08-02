@@ -3,6 +3,7 @@ import { Receipt } from '../domain/Receipt';
 import { ReceiptRepository } from './ReceiptRepository';
 import { SyncQueue } from '../../../core/sync/SyncQueue';
 import { logger } from '../../../core/logger';
+import { ReceiptMapper } from '../mappers/ReceiptMapper';
 
 export class SQLiteReceiptRepository implements ReceiptRepository {
   async getAll(userId: string): Promise<Receipt[]> {
@@ -12,7 +13,7 @@ export class SQLiteReceiptRepository implements ReceiptRepository {
       [userId]
     );
 
-    return rows.map(this.mapRowToReceipt);
+    return rows.map(ReceiptMapper.toDomain);
   }
 
   async getById(id: string): Promise<Receipt | null> {
@@ -21,7 +22,7 @@ export class SQLiteReceiptRepository implements ReceiptRepository {
       'SELECT * FROM receipts WHERE id = ?',
       [id]
     );
-    return row ? this.mapRowToReceipt(row) : null;
+    return row ? ReceiptMapper.toDomain(row) : null;
   }
 
   async getByFingerprint(fingerprint: string): Promise<Receipt | null> {
@@ -30,7 +31,7 @@ export class SQLiteReceiptRepository implements ReceiptRepository {
       'SELECT * FROM receipts WHERE fingerprint = ?',
       [fingerprint]
     );
-    return row ? this.mapRowToReceipt(row) : null;
+    return row ? ReceiptMapper.toDomain(row) : null;
   }
 
   async create(receipt: Omit<Receipt, 'createdAt' | 'updatedAt' | 'syncStatus'>): Promise<Receipt> {
@@ -125,29 +126,6 @@ export class SQLiteReceiptRepository implements ReceiptRepository {
        ORDER BY created_at DESC`,
       [userId, pattern, pattern, pattern]
     );
-    return rows.map(this.mapRowToReceipt);
-  }
-
-  private mapRowToReceipt(row: any): Receipt {
-    return {
-      id: row.id,
-      userId: row.user_id,
-      originalImagePath: row.original_image_path,
-      webpImagePath: row.webp_image_path,
-      cloudinaryUrl: row.cloudinary_url || null,
-      cloudinaryPublicId: row.cloudinary_public_id || null,
-      rawOcrText: row.raw_ocr_text,
-      parsedJson: row.parsed_json ? JSON.parse(row.parsed_json) : null,
-      merchant: row.merchant,
-      amount: row.amount,
-      date: row.date,
-      dueDate: row.due_date,
-      referenceNumber: row.reference_number,
-      fingerprint: row.fingerprint,
-      confidenceScore: row.confidence_score,
-      syncStatus: row.sync_status,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-    };
+    return rows.map(ReceiptMapper.toDomain);
   }
 }

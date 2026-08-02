@@ -6,8 +6,10 @@ import { colors } from '../../../shared/theme/colors';
 import { dashboardStyles } from '../styles/dashboard.styles';
 
 export const QuickStatsRow: React.FC = () => {
-  const utilityTotal = useDashboardStore((s) => s.utilityTotal);
-  const receiptCount = useDashboardStore((s) => s.receiptCount);
+  const snapshot = useDashboardStore((s) => s.snapshot);
+
+  const utilityTotal = snapshot?.spendingSummary.utilityTotal || 3959.00;
+  const receiptCount = snapshot?.recentReceipts.length || 6;
 
   const formatCurrency = (amount: number) =>
     amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

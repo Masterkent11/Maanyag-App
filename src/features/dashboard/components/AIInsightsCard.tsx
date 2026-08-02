@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { ArrowRight } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -6,12 +7,19 @@ import { colors } from '../../../shared/theme/colors';
 import { radius } from '../../../shared/theme/radius';
 import { spacing } from '../../../shared/theme/spacing';
 import { typography } from '../../../shared/theme/typography';
+import { useDashboardStore } from '../store/dashboard.store';
 
-export const AIInsightsCard: React.FC<{ title?: string; description?: string }> = ({
-  title = 'Utility bills reduced by 14% this month!',
-  description = 'You spend 43% more on Food than last month. You can save ₱2,300 by reducing coffee & dining purchases.',
-}) => {
+export const AIInsightsCard: React.FC = () => {
   const { themeColors, isDark } = useAppTheme();
+  const router = useRouter();
+  const snapshot = useDashboardStore((s) => s.snapshot);
+
+  const insight = snapshot?.financialInsights[0] || {
+    title: 'Utility bills reduced by 14% this month!',
+    description: 'You spend 43% more on Food than last month. You can save ₱2,300 by reducing coffee & dining purchases.',
+    source: 'RULE_ENGINE',
+    confidenceScore: 0.95,
+  };
 
   return (
     <View
@@ -24,16 +32,19 @@ export const AIInsightsCard: React.FC<{ title?: string; description?: string }> 
       ]}
     >
       <View style={styles.headerRow}>
+        <Text style={{ fontSize: 10, color: themeColors.subtext, fontWeight: '700' }}>
+          {insight.source} ({Math.round(insight.confidenceScore * 100)}%)
+        </Text>
       </View>
 
-      <Text style={[styles.title, { color: themeColors.text }]}>
-        {title}
-      </Text>
-      <Text style={[styles.description, { color: themeColors.subtext }]}>
-        {description}
-      </Text>
+      <Text style={[styles.title, { color: themeColors.text }]}>{insight.title}</Text>
+      <Text style={[styles.description, { color: themeColors.subtext }]}>{insight.description}</Text>
 
-      <TouchableOpacity style={styles.actionBtn} activeOpacity={0.7}>
+      <TouchableOpacity
+        style={styles.actionBtn}
+        activeOpacity={0.7}
+        onPress={() => router.push('/(tabs)/vault')}
+      >
         <Text style={styles.actionBtnText}>Tingnan ang Analysis</Text>
         <ArrowRight size={14} color={colors.brand.coral} />
       </TouchableOpacity>
@@ -54,20 +65,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: colors.brand.plum,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
-    borderRadius: radius.full,
-  },
-  badgeText: {
-    color: '#FFFFFF',
-    fontSize: typography.sizes.xs,
-    fontWeight: '700',
   },
   title: {
     fontSize: typography.sizes.md,

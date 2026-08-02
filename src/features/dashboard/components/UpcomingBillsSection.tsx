@@ -2,40 +2,21 @@ import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { CategoryIcon } from '../../../shared/ui/CategoryIcon';
+import { CategoryIcon, BillCategory } from '../../../shared/ui/CategoryIcon';
 import { labels } from '../../../shared/constants/labels';
 import { colors } from '../../../shared/theme/colors';
 import { dashboardStyles } from '../styles/dashboard.styles';
-
-const UPCOMING_BILLS = [
-  {
-    id: '1',
-    merchant: 'FIBECO',
-    due: 'Due today',
-    amount: '₱1,840.00',
-    category: 'electricity' as const,
-    urgent: true,
-  },
-  {
-    id: '2',
-    merchant: 'Bukidnon Water',
-    due: 'In 3 days',
-    amount: '₱420.00',
-    category: 'water' as const,
-    urgent: false,
-  },
-  {
-    id: '3',
-    merchant: 'PLDT Home',
-    due: 'In 7 days',
-    amount: '₱1,699.00',
-    category: 'internet' as const,
-    urgent: false,
-  },
-];
+import { useDashboardStore } from '../store/dashboard.store';
 
 export const UpcomingBillsSection: React.FC = () => {
   const router = useRouter();
+  const snapshot = useDashboardStore((s) => s.snapshot);
+
+  const bills = snapshot?.upcomingBills || [
+    { id: '1', merchantName: 'FIBECO', amount: 1840, status: 'DUE_TODAY', categoryKey: 'electricity', isUrgent: true },
+    { id: '2', merchantName: 'Bukidnon Water', amount: 420, status: 'UPCOMING', categoryKey: 'water', isUrgent: false },
+    { id: '3', merchantName: 'PLDT Home', amount: 1699, status: 'UPCOMING', categoryKey: 'internet', isUrgent: false },
+  ];
 
   return (
     <>
@@ -52,22 +33,22 @@ export const UpcomingBillsSection: React.FC = () => {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={dashboardStyles.billsScrollContent}
       >
-        {UPCOMING_BILLS.map((bill) => (
+        {bills.map((bill) => (
           <View
             key={bill.id}
-            style={[dashboardStyles.billChip, bill.urgent && dashboardStyles.billChipUrgent]}
+            style={[dashboardStyles.billChip, bill.isUrgent && dashboardStyles.billChipUrgent]}
           >
             <View style={dashboardStyles.billTop}>
-              <CategoryIcon category={bill.category} />
-              {bill.urgent && <View style={[dashboardStyles.dot, dashboardStyles.urgentDot]} />}
+              <CategoryIcon category={(bill.categoryKey as BillCategory) || 'general'} />
+              {bill.isUrgent && <View style={[dashboardStyles.dot, dashboardStyles.urgentDot]} />}
             </View>
             <Text style={dashboardStyles.merchantName} numberOfLines={1}>
-              {bill.merchant}
+              {bill.merchantName}
             </Text>
-            <Text style={[dashboardStyles.dueText, bill.urgent && dashboardStyles.urgentDueText]}>
-              {bill.due}
+            <Text style={[dashboardStyles.dueText, bill.isUrgent && dashboardStyles.urgentDueText]}>
+              {bill.status === 'DUE_TODAY' ? 'Due today' : bill.status === 'OVERDUE' ? 'Overdue' : 'Upcoming'}
             </Text>
-            <Text style={dashboardStyles.billAmount}>{bill.amount}</Text>
+            <Text style={dashboardStyles.billAmount}>₱{bill.amount.toLocaleString()}</Text>
           </View>
         ))}
       </ScrollView>

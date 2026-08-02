@@ -1,5 +1,6 @@
 import React from 'react';
-import { SafeAreaView, ScrollView, RefreshControl } from 'react-native';
+import { ScrollView, RefreshControl } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDashboardQuery } from '../../features/dashboard/hooks/useDashboardQuery';
 import { DashboardHeader } from '../../features/dashboard/components/DashboardHeader';
 import { HeroSpendingCard } from '../../features/dashboard/components/HeroSpendingCard';

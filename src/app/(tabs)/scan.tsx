@@ -1,5 +1,5 @@
 import React from 'react';
-import { SafeAreaView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { CameraViewport } from '../../features/scanner/components/CameraViewport';
 import { ReceiptReviewModal } from '../../features/scanner/components/ReceiptReviewModal';
 import { useAppTheme } from '../../shared/providers/ThemeProvider';

@@ -6,55 +6,17 @@ import { CategoryIcon, BillCategory } from '../../../shared/ui/CategoryIcon';
 import { labels } from '../../../shared/constants/labels';
 import { colors } from '../../../shared/theme/colors';
 import { dashboardStyles } from '../styles/dashboard.styles';
-
-type ReceiptItem = {
-  id: string;
-  merchant: string;
-  category: string;
-  categoryKey: BillCategory;
-  amount: string;
-  ref: string;
-};
-
-const RECEIPTS: { group: string; items: ReceiptItem[] }[] = [
-  {
-    group: labels.dashboard.todayGroup,
-    items: [
-      {
-        id: '1',
-        merchant: 'FIBECO',
-        category: 'Kuryente',
-        categoryKey: 'electricity',
-        amount: '− ₱1,840.00',
-        ref: 'Ref 00219-4471',
-      },
-      {
-        id: '2',
-        merchant: 'Globe Telecom',
-        category: 'Internet',
-        categoryKey: 'internet',
-        amount: '− ₱1,299.00',
-        ref: 'Ref GB-88291',
-      },
-    ],
-  },
-  {
-    group: labels.dashboard.yesterdayGroup,
-    items: [
-      {
-        id: '3',
-        merchant: 'Bukidnon Water District',
-        category: 'Tubig',
-        categoryKey: 'water',
-        amount: '− ₱420.00',
-        ref: 'Ref BWD-10432',
-      },
-    ],
-  },
-];
+import { useDashboardStore } from '../store/dashboard.store';
 
 export const RecentReceiptsList: React.FC = () => {
   const router = useRouter();
+  const snapshot = useDashboardStore((s) => s.snapshot);
+
+  const receipts = snapshot?.recentReceipts || [
+    { id: '1', merchant: 'FIBECO', category: 'electricity', amount: 1840, date: new Date(), referenceNumber: 'Ref 00219-4471' },
+    { id: '2', merchant: 'Globe Telecom', category: 'internet', amount: 1299, date: new Date(), referenceNumber: 'Ref GB-88291' },
+    { id: '3', merchant: 'Bukidnon Water District', category: 'water', amount: 420, date: new Date(Date.now() - 86400000), referenceNumber: 'Ref BWD-10432' },
+  ];
 
   return (
     <>
@@ -67,24 +29,19 @@ export const RecentReceiptsList: React.FC = () => {
       </View>
 
       <View style={dashboardStyles.listWrap}>
-        {RECEIPTS.map((group) => (
-          <View key={group.group}>
-            <Text style={dashboardStyles.dayLabel}>{group.group}</Text>
-            {group.items.map((item) => (
-              <TouchableOpacity key={item.id} style={dashboardStyles.listRow} activeOpacity={0.7}>
-                <CategoryIcon category={item.categoryKey} />
-                <View style={dashboardStyles.rowMid}>
-                  <Text style={dashboardStyles.mName}>{item.merchant}</Text>
-                  <Text style={dashboardStyles.mCat}>{item.category}</Text>
-                </View>
-                <View style={dashboardStyles.rowRight}>
-                  <Text style={dashboardStyles.rowAmt}>{item.amount}</Text>
-                  <Text style={dashboardStyles.rowRef}>{item.ref}</Text>
-                </View>
-                <ChevronRight size={16} color={colors.neutral.gray} strokeWidth={2} />
-              </TouchableOpacity>
-            ))}
-          </View>
+        {receipts.map((item) => (
+          <TouchableOpacity key={item.id} style={dashboardStyles.listRow} activeOpacity={0.7} onPress={() => router.push('/(tabs)/vault')}>
+            <CategoryIcon category={item.category} />
+            <View style={dashboardStyles.rowMid}>
+              <Text style={dashboardStyles.mName}>{item.merchant}</Text>
+              <Text style={dashboardStyles.mCat}>{item.category}</Text>
+            </View>
+            <View style={dashboardStyles.rowRight}>
+              <Text style={dashboardStyles.rowAmt}>− ₱{item.amount.toLocaleString()}</Text>
+              <Text style={dashboardStyles.rowRef}>{item.referenceNumber}</Text>
+            </View>
+            <ChevronRight size={16} color={colors.neutral.gray} strokeWidth={2} />
+          </TouchableOpacity>
         ))}
       </View>
     </>
