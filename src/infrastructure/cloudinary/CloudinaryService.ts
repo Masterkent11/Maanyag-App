@@ -49,17 +49,7 @@ export class CloudinaryService {
       if (!response.ok) {
         const errorText = await response.text();
         logger.error('Cloudinary upload HTTP error', { status: response.status, body: errorText });
-        
-        // Offline / non-blocking fallback when Cloudinary network fails or preset isn't active:
-        // Returns structured metadata with local file URI so receipt scanner workflow never breaks.
-        const offlinePublicId = `receipt_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-        return {
-          secure_url: imageUri,
-          public_id: offlinePublicId,
-          format: 'webp',
-          width: 1080,
-          height: 1920,
-        };
+        throw new Error(`Cloudinary upload HTTP ${response.status}: ${errorText}`);
       }
 
       const data = await response.json();
@@ -74,15 +64,7 @@ export class CloudinaryService {
       };
     } catch (err) {
       logger.error('Cloudinary upload exception', err);
-      // Resilience fallback: Return local URI with a generated public_id so flow completes gracefully
-      const fallbackPublicId = `receipt_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
-      return {
-        secure_url: imageUri,
-        public_id: fallbackPublicId,
-        format: 'webp',
-        width: 1080,
-        height: 1920,
-      };
+      throw err;
     }
   }
 
@@ -108,5 +90,50 @@ export class CloudinaryService {
       await this.deleteImage(oldPublicId);
     }
     return this.uploadImage(newImageUri, folder);
+  }
+
+  /**
+   * Upload a PDF document to Cloudinary as raw resource.
+   */
+  static async uploadPDF(pdfUri: string, folder = 'receipts/pdfs'): Promise<{ secure_url: string; public_id: string }> {
+    try {
+      logger.info('Uploading PDF document to Cloudinary', { cloudName: this.cloudName, folder });
+
+      const apiUrl = `https://api.cloudinary.com/v1_1/${this.cloudName}/raw/upload`;
+      const formData = new FormData();
+
+      const filename = pdfUri.split('/').pop() || `receipt_${Date.now()}.pdf`;
+
+      formData.append('file', {
+        uri: pdfUri,
+        type: 'application/pdf',
+        name: filename,
+      } as any);
+
+      formData.append('upload_preset', this.uploadPreset);
+      formData.append('folder', folder);
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        logger.error('Cloudinary PDF upload HTTP error', { status: response.status, body: errorText });
+        throw new Error(`Cloudinary PDF upload HTTP ${response.status}: ${errorText}`);
+      }
+
+      const data = await response.json();
+      logger.info('Cloudinary PDF upload success', { secure_url: data.secure_url, public_id: data.public_id });
+
+      return {
+        secure_url: data.secure_url,
+        public_id: data.public_id,
+      };
+    } catch (err) {
+      logger.error('Cloudinary PDF upload exception', err);
+      throw err;
+    }
   }
 }

@@ -1,5 +1,7 @@
 import { SyncQueue } from './SyncQueue';
 import { supabase } from '../../infrastructure/supabase/client';
+import { CloudinaryService } from '../../infrastructure/cloudinary/CloudinaryService';
+import { ReceiptRepositoryFactory } from '../../features/receipts/repositories/ReceiptRepositoryFactory';
 import { logger } from '../logger';
 
 export class SyncWorker {
@@ -47,7 +49,22 @@ export class SyncWorker {
               error = sbErr;
             }
           } else if (item.entityType === 'receipt') {
-            if (item.action === 'INSERT' || item.action === 'UPDATE') {
+            const receiptRepo = ReceiptRepositoryFactory.getRepository();
+
+            if (payload.webpUri && payload.receiptId) {
+              logger.info('SyncWorker uploading WebP image to Cloudinary', { receiptId: payload.receiptId });
+              const res = await CloudinaryService.uploadImage(payload.webpUri, payload.cloudFolder || 'receipts');
+              await receiptRepo.updateRemoteAssets(payload.receiptId, {
+                imageUrl: res.secure_url,
+                imagePublicId: res.public_id,
+              });
+            } else if (payload.pdfPath && payload.receiptId) {
+              logger.info('SyncWorker uploading PDF document to Cloudinary', { receiptId: payload.receiptId });
+              const pdfRes = await CloudinaryService.uploadPDF(payload.pdfPath, payload.cloudFolder || 'receipts/pdfs');
+              await receiptRepo.updateRemoteAssets(payload.receiptId, {
+                pdfUrl: pdfRes.secure_url,
+              });
+            } else if (item.action === 'INSERT' || item.action === 'UPDATE') {
               const { error: sbErr } = await supabase.from('receipts').upsert({
                 id: payload.id,
                 user_id: payload.userId,
@@ -56,6 +73,7 @@ export class SyncWorker {
                 category: payload.category || null,
                 image_url: payload.cloudinaryUrl || payload.originalImagePath,
                 cloudinary_public_id: payload.cloudinaryPublicId || null,
+                pdf_cloudinary_url: payload.pdfCloudinaryUrl || payload.pdfPath || null,
                 receipt_date: payload.date || null,
                 raw_ocr_text: payload.rawOcrText || null,
                 parsed_json: payload.parsedJson || null,
@@ -64,6 +82,9 @@ export class SyncWorker {
                 updated_at: payload.updatedAt,
               });
               error = sbErr;
+              if (!sbErr) {
+                await receiptRepo.updateRemoteAssets(payload.id, { syncStatus: 'SYNCED' });
+              }
             } else if (item.action === 'DELETE') {
               const { error: sbErr } = await supabase.from('receipts').delete().eq('id', payload.id);
               error = sbErr;

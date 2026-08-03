@@ -8,4 +8,13 @@ export interface ReceiptRepository {
   update(id: string, updates: Partial<Receipt>): Promise<Receipt>;
   delete(id: string): Promise<void>;
   search(userId: string, query: string): Promise<Receipt[]>;
+  updateRemoteAssets(
+    receiptId: string,
+    assets: {
+      imageUrl?: string;
+      imagePublicId?: string;
+      pdfUrl?: string;
+      syncStatus?: Receipt['syncStatus'];
+    }
+  ): Promise<void>;
 }

@@ -130,4 +130,34 @@ export class SQLiteReceiptRepository implements ReceiptRepository {
     );
     return rows.map(ReceiptMapper.toDomain);
   }
+
+  async updateRemoteAssets(
+    receiptId: string,
+    assets: {
+      imageUrl?: string;
+      imagePublicId?: string;
+      pdfUrl?: string;
+      syncStatus?: Receipt['syncStatus'];
+    }
+  ): Promise<void> {
+    const db = await getDatabase();
+    const now = new Date().toISOString();
+
+    const existing = await this.getById(receiptId);
+    if (!existing) return;
+
+    const cloudinaryUrl = assets.imageUrl ?? existing.cloudinaryUrl ?? null;
+    const cloudinaryPublicId = assets.imagePublicId ?? existing.cloudinaryPublicId ?? null;
+    const pdfCloudinaryUrl = assets.pdfUrl ?? existing.pdfCloudinaryUrl ?? null;
+    const syncStatus = assets.syncStatus ?? existing.syncStatus;
+
+    await db.runAsync(
+      `UPDATE receipts 
+       SET cloudinary_url = ?, cloudinary_public_id = ?, pdf_cloudinary_url = ?, sync_status = ?, updated_at = ? 
+       WHERE id = ?`,
+      [cloudinaryUrl, cloudinaryPublicId, pdfCloudinaryUrl, syncStatus, now, receiptId]
+    );
+
+    logger.info('Updated receipt remote assets in SQLite', { receiptId, assets });
+  }
 }

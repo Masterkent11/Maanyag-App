@@ -30,8 +30,16 @@ export class ReceiptProcessingPipeline {
     const optimized = await ImageOptimizer.optimizeForOCR(rawUri);
     const webpUri = await ImageOptimizer.compressToWebP(rawUri);
 
-    // 2. Upload WebP compressed image to Cloudinary
-    const cloudinaryResult = await CloudinaryService.uploadImage(webpUri, 'receipts');
+    // 2. Upload WebP compressed image to Cloudinary (with local fallback if offline)
+    let cloudinaryUrl = webpUri;
+    let cloudinaryPublicId = `receipt_${Date.now()}`;
+    try {
+      const cloudinaryResult = await CloudinaryService.uploadImage(webpUri, 'receipts');
+      cloudinaryUrl = cloudinaryResult.secure_url;
+      cloudinaryPublicId = cloudinaryResult.public_id;
+    } catch (err) {
+      logger.warn('Cloudinary immediate upload skipped/deferred to SyncWorker', { err });
+    }
 
     // 3. OCR Text Extraction via injected IOCREngine (or simulated text for dev/testing)
     const ocrText = simulatedOcrText ?? (await this.ocrEngine.extractText(optimized.uri));
@@ -68,8 +76,8 @@ export class ReceiptProcessingPipeline {
     return {
       optimizedUri: optimized.uri,
       webpUri,
-      cloudinaryUrl: cloudinaryResult.secure_url,
-      cloudinaryPublicId: cloudinaryResult.public_id,
+      cloudinaryUrl,
+      cloudinaryPublicId,
       ocrText,
       parsed: resolvedParsed,
       fingerprint,

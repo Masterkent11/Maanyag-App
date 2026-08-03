@@ -1,4 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+vi.mock('expo', () => ({
+  requireNativeModule: vi.fn().mockReturnValue({}),
+  requireOptionalNativeModule: vi.fn().mockReturnValue({}),
+}));
+vi.mock('expo-sqlite', () => ({}));
+vi.mock('expo-notifications', () => ({}));
 import { SyncWorker } from './SyncWorker';
 import { SyncQueue } from './SyncQueue';
 import { supabase } from '../../infrastructure/supabase/client';
