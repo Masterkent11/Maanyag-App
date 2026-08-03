@@ -126,8 +126,8 @@ export const Button: React.FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   button: {
-    height: 48,
-    borderRadius: radius.xl,
+    height: 46,
+    borderRadius: radius.full,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
@@ -138,8 +138,8 @@ const styles = StyleSheet.create({
     marginRight: spacing.sm,
   },
   text: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
-    letterSpacing: 0.3,
+    fontSize: typography.sizes.sm,
+    fontWeight: '700',
+    letterSpacing: 0.2,
   },
 });

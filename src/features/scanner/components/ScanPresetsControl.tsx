@@ -1,44 +1,77 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import { Zap, Droplets, Wifi, Smartphone } from 'lucide-react-native';
 import { useScanPipelineMutation } from '../hooks/useScanPipelineMutation';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
-import { labels } from '../../../shared/constants/labels';
 import { colors } from '../../../shared/theme/colors';
-import { scannerStyles } from '../styles/scanner.styles';
+import { radius } from '../../../shared/theme/radius';
+import { spacing } from '../../../shared/theme/spacing';
 
 const PRESETS = [
-  { key: 'FIBECO' as const, label: 'FIBECO', sub: 'Kuryente', Icon: Zap, color: colors.utility.electricity, bg: '#FEF0EB' },
-  { key: 'WATER' as const, label: 'Water District', sub: 'Tubig', Icon: Droplets, color: colors.utility.water, bg: '#F3ECF5' },
-  { key: 'PLDT' as const, label: 'PLDT Fiber', sub: 'Internet', Icon: Wifi, color: colors.utility.internet, bg: '#EDE8EF' },
-  { key: 'GCASH' as const, label: 'GCash', sub: 'Payment', Icon: Smartphone, color: colors.brand.plum, bg: '#EDE8EF' },
+  { key: 'FIBECO' as const, label: 'FIBECO', Icon: Zap, color: colors.brand.coral },
+  { key: 'WATER' as const, label: 'Water District', Icon: Droplets, color: colors.brand.mauve },
+  { key: 'PLDT' as const, label: 'PLDT Fiber', Icon: Wifi, color: colors.brand.primary },
+  { key: 'GCASH' as const, label: 'GCash', Icon: Smartphone, color: colors.status.info },
 ];
 
 export const ScanPresetsControl: React.FC = () => {
-  const { themeColors } = useAppTheme();
+  const { themeColors, isDark } = useAppTheme();
   const { scanPresetMutation } = useScanPipelineMutation();
 
   return (
-    <View style={scannerStyles.controls}>
-      <Text style={[scannerStyles.controlTitle, { color: themeColors.text }]}>{labels.scanner.scannerTitle}</Text>
-      <Text style={[scannerStyles.controlSub, { color: themeColors.subtext }]}>{labels.scanner.scannerSub}</Text>
-
-      <View style={scannerStyles.presetGrid}>
+    <View style={styles.container}>
+      <Text style={[styles.title, { color: themeColors.subtext }]}>QUICK PRESETS</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scrollRow}>
         {PRESETS.map((preset) => (
           <TouchableOpacity
             key={preset.key}
-            style={[scannerStyles.presetBtn, { backgroundColor: preset.bg, borderColor: preset.color + '40' }]}
+            style={[
+              styles.presetChip,
+              {
+                backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#F5EFFA',
+                borderColor: themeColors.border,
+              },
+            ]}
             onPress={() => scanPresetMutation.mutate(preset.key)}
             activeOpacity={0.75}
           >
-            <View style={[scannerStyles.presetIconWrap, { backgroundColor: preset.color + '18' }]}>
-              <preset.Icon size={20} color={preset.color} strokeWidth={2.2} />
-            </View>
-            <Text style={[scannerStyles.presetLabel, { color: themeColors.text }]}>{preset.label}</Text>
-            <Text style={[scannerStyles.presetSub, { color: themeColors.subtext }]}>{preset.sub}</Text>
+            <preset.Icon size={14} color={preset.color} strokeWidth={2.2} />
+            <Text style={[styles.chipText, { color: themeColors.text }]}>{preset.label}</Text>
           </TouchableOpacity>
         ))}
-      </View>
+      </ScrollView>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    marginVertical: spacing.xs,
+    gap: 4,
+  },
+  title: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+    paddingHorizontal: spacing.md,
+  },
+  scrollRow: {
+    paddingHorizontal: spacing.md,
+    gap: 8,
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
+  presetChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+    borderWidth: 1,
+  },
+  chipText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+});
