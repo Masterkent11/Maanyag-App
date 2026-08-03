@@ -48,7 +48,7 @@ export class CloudinaryService {
 
       if (!response.ok) {
         const errorText = await response.text();
-        logger.error('Cloudinary upload HTTP error', { status: response.status, body: errorText });
+        logger.warn('Cloudinary upload HTTP error, will defer to SyncWorker retry queue', { status: response.status, body: errorText });
         throw new Error(`Cloudinary upload HTTP ${response.status}: ${errorText}`);
       }
 
@@ -63,7 +63,7 @@ export class CloudinaryService {
         height: data.height || 0,
       };
     } catch (err) {
-      logger.error('Cloudinary upload exception', err);
+      logger.warn('Cloudinary upload exception, will defer to SyncWorker retry queue', { err });
       throw err;
     }
   }
@@ -120,7 +120,7 @@ export class CloudinaryService {
 
       if (!response.ok) {
         const errorText = await response.text();
-        logger.error('Cloudinary PDF upload HTTP error', { status: response.status, body: errorText });
+        logger.warn('Cloudinary PDF upload HTTP error, will defer to SyncWorker retry queue', { status: response.status, body: errorText });
         throw new Error(`Cloudinary PDF upload HTTP ${response.status}: ${errorText}`);
       }
 
@@ -132,7 +132,7 @@ export class CloudinaryService {
         public_id: data.public_id,
       };
     } catch (err) {
-      logger.error('Cloudinary PDF upload exception', err);
+      logger.warn('Cloudinary PDF upload exception, will defer to SyncWorker retry queue', { err });
       throw err;
     }
   }

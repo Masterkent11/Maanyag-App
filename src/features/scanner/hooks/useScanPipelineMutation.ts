@@ -36,7 +36,7 @@ export function useScanPipelineMutation() {
       setProcessing(false);
     },
     onError: (err) => {
-      logger.error('Pipeline processing failed', err);
+      logger.warn('Pipeline processing failed (expected in simulator/web — native APIs unavailable)', { err });
       setProcessing(false);
     },
   });

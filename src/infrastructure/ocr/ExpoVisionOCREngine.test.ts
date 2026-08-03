@@ -11,6 +11,7 @@ vi.mock('@react-native-ml-kit/text-recognition', () => ({
 vi.mock('../../core/logger', () => ({
   logger: {
     info: vi.fn(),
+    warn: vi.fn(),
     error: vi.fn(),
   },
 }));

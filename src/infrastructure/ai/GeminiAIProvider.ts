@@ -53,7 +53,7 @@ ${ocrText}
         parsedVia: 'AI_GEMINI',
       };
     } catch (error) {
-      logger.error('GeminiAIProvider extraction failed', error);
+      logger.warn('GeminiAIProvider extraction failed, returning manual review fallback', { error });
       return this.fallbackManualData();
     }
   }
@@ -91,7 +91,7 @@ Generate 2 actionable financial advice insights. Return valid JSON ONLY:
       const cleanJson = text.replace(/```json/g, '').replace(/```/g, '').trim();
       return JSON.parse(cleanJson);
     } catch (error) {
-      logger.error('GeminiAIProvider generateInsights failed', error);
+      logger.warn('GeminiAIProvider generateInsights failed, returning empty array', { error });
       return [];
     }
   }
