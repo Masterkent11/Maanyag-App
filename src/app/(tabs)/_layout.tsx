@@ -5,14 +5,14 @@ import { useAppTheme } from '../../shared/providers/ThemeProvider';
 import { colors } from '../../shared/theme/colors';
 
 export default function TabsLayout() {
-  const { themeColors } = useAppTheme();
+  const { themeColors, isDark } = useAppTheme();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.brand.plum,
-        tabBarInactiveTintColor: '#C9C3CC',
+        tabBarActiveTintColor: isDark ? colors.brand.coral : colors.brand.plum,
+        tabBarInactiveTintColor: isDark ? '#A69BB5' : '#8A8198',
         tabBarStyle: {
           backgroundColor: themeColors.card,
           borderTopColor: themeColors.border,
@@ -20,9 +20,9 @@ export default function TabsLayout() {
           paddingBottom: 12,
           paddingTop: 10,
           elevation: 12,
-          shadowColor: colors.neutral.ink,
+          shadowColor: isDark ? '#000000' : colors.neutral.ink,
           shadowOffset: { width: 0, height: -6 },
-          shadowOpacity: 0.06,
+          shadowOpacity: 0.1,
           shadowRadius: 16,
         },
         tabBarLabelStyle: {
@@ -55,7 +55,7 @@ export default function TabsLayout() {
         options={{
           title: '',
           tabBarIcon: ({ focused }) => (
-            <View style={[styles.floatingScanBtn, focused && styles.floatingScanBtnActive]}>
+            <View style={[styles.floatingScanBtn, { borderColor: themeColors.card }, focused && styles.floatingScanBtnActive]}>
               <Camera size={24} color="#FFFFFF" strokeWidth={2.5} />
             </View>
           ),
@@ -93,7 +93,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 22,
     borderWidth: 4,
-    borderColor: '#FFFFFF',
     elevation: 8,
     shadowColor: colors.brand.coral,
     shadowOffset: { width: 0, height: 8 },

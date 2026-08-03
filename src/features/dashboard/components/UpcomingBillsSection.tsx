@@ -4,13 +4,15 @@ import { ChevronRight, CalendarClock } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { CategoryIcon, BillCategory } from '../../../shared/ui/CategoryIcon';
 import { EmptyState } from '../../../shared/ui/EmptyState';
-import { labels } from '../../../shared/constants/labels';
-import { colors } from '../../../shared/theme/colors';
+import { useLabels } from '../../../shared/constants/labels';
+import { useAppTheme } from '../../../shared/providers/ThemeProvider';
 import { dashboardStyles } from '../styles/dashboard.styles';
 import { useDashboardStore } from '../store/dashboard.store';
 
 export const UpcomingBillsSection: React.FC = () => {
   const router = useRouter();
+  const labels = useLabels();
+  const { themeColors } = useAppTheme();
   const snapshot = useDashboardStore((s) => s.snapshot);
 
   const bills = snapshot?.upcomingBills || [];
@@ -18,10 +20,12 @@ export const UpcomingBillsSection: React.FC = () => {
   return (
     <>
       <View style={dashboardStyles.sectionHead}>
-        <Text style={dashboardStyles.sectionTitle}>{labels.dashboard.upcomingTitle}</Text>
+        <Text style={[dashboardStyles.sectionTitle, { color: themeColors.text }]}>
+          {labels.dashboard.upcomingTitle}
+        </Text>
         <TouchableOpacity style={dashboardStyles.seeAllBtn} onPress={() => router.push('/(tabs)/reminders')}>
-          <Text style={dashboardStyles.seeAllLink}>{labels.dashboard.seeAll}</Text>
-          <ChevronRight size={14} color={colors.brand.mauve} strokeWidth={2.5} />
+          <Text style={[dashboardStyles.seeAllLink, { color: themeColors.accent }]}>{labels.dashboard.seeAll}</Text>
+          <ChevronRight size={14} color={themeColors.accent} strokeWidth={2.5} />
         </TouchableOpacity>
       </View>
 

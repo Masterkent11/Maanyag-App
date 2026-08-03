@@ -4,13 +4,17 @@ import { TrendingUp, Award } from 'lucide-react-native';
 import { useExpensesQuery } from '../../expenses/hooks/useExpensesQuery';
 import { useAnalytics } from '../../analytics/hooks/useAnalytics';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
+import { useLabels } from '../../../shared/constants/labels';
+import { useSettingsStore } from '../../../shared/stores/settings.store';
 import { radius } from '../../../shared/theme/radius';
 import { spacing } from '../../../shared/theme/spacing';
 
 export const HeroSpendingCard: React.FC = () => {
   const { expenses } = useExpensesQuery();
   const { summary } = useAnalytics(expenses, 'Month');
-  const { themeColors, isDark } = useAppTheme();
+  const { themeColors } = useAppTheme();
+  const labels = useLabels();
+  const currencySymbol = useSettingsStore((s) => s.currencySymbol);
 
   const formattedAmount = summary.totalSpent.toLocaleString('en-PH', {
     minimumFractionDigits: 2,
@@ -25,9 +29,9 @@ export const HeroSpendingCard: React.FC = () => {
       ]}
     >
       <View style={styles.leftGroup}>
-        <Text style={styles.label}>Gastos ngayong buwan</Text>
+        <Text style={styles.label}>{labels.dashboard.monthlyLabel}</Text>
         <View style={styles.amountRow}>
-          <Text style={[styles.currencySymbol, { color: themeColors.accent }]}>₱</Text>
+          <Text style={[styles.currencySymbol, { color: themeColors.accent }]}>{currencySymbol}</Text>
           <Text style={styles.amountText}>{formattedAmount}</Text>
         </View>
       </View>

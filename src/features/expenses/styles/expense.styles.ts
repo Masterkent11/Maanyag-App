@@ -11,7 +11,7 @@ export const expenseStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
     paddingBottom: spacing.sm,
   },
@@ -57,7 +57,7 @@ export const expenseStyles = StyleSheet.create({
   },
 
   searchContainer: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     marginBottom: spacing.sm,
   },
 
@@ -65,7 +65,7 @@ export const expenseStyles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   categoryList: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     gap: 8,
   },
   catTab: {
@@ -81,7 +81,7 @@ export const expenseStyles = StyleSheet.create({
   },
 
   listContent: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingBottom: 110,
   },
   card: {
@@ -125,7 +125,7 @@ export const expenseStyles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    padding: spacing.lg,
+    padding: spacing.md,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     ...elevation.lg,

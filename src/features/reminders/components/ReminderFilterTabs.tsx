@@ -1,11 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { BillReminderItem } from '../store/reminder.store';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
-import { colors } from '../../../shared/theme/colors';
 import { radius } from '../../../shared/theme/radius';
 import { spacing } from '../../../shared/theme/spacing';
-import { typography } from '../../../shared/theme/typography';
 
 export type ReminderFilterTab = 'ALL' | 'UPCOMING' | 'OVERDUE' | 'PAID';
 
@@ -15,7 +13,11 @@ interface ReminderFilterTabsProps {
   reminders: BillReminderItem[];
 }
 
-export const ReminderFilterTabs: React.FC<ReminderFilterTabsProps> = ({ activeTab, onSelectTab, reminders }) => {
+export const ReminderFilterTabs: React.FC<ReminderFilterTabsProps> = ({
+  activeTab,
+  onSelectTab,
+  reminders,
+}) => {
   const { themeColors, isDark } = useAppTheme();
 
   const counts = {
@@ -33,56 +35,57 @@ export const ReminderFilterTabs: React.FC<ReminderFilterTabsProps> = ({ activeTa
   ];
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.scrollWrapper}
+      contentContainerStyle={styles.chipsScroll}
+    >
       {tabs.map((t) => {
         const isActive = activeTab === t.key;
         return (
           <TouchableOpacity
             key={t.key}
             onPress={() => onSelectTab(t.key)}
-            activeOpacity={0.8}
+            activeOpacity={0.75}
             style={[
-              styles.tabBtn,
-              {
-                backgroundColor: isActive
-                  ? colors.brand.plum
-                  : isDark
-                  ? 'rgba(255,255,255,0.06)'
-                  : '#F0EDF1',
-              },
+              styles.chip,
+              isActive
+                ? { backgroundColor: themeColors.primary, borderColor: themeColors.primary }
+                : {
+                    backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : '#F0EDF4',
+                    borderColor: 'transparent',
+                  },
             ]}
           >
-            <Text
-              style={[
-                styles.tabLabel,
-                { color: isActive ? '#FFFFFF' : themeColors.subtext },
-              ]}
-            >
+            <Text style={[styles.chipText, { color: isActive ? '#FFFFFF' : themeColors.text }]}>
               {t.label}
             </Text>
           </TouchableOpacity>
         );
       })}
-    </View>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    marginHorizontal: spacing.md,
-    marginVertical: spacing.xs,
-    gap: spacing.xs,
+  scrollWrapper: {
+    flexGrow: 0,
+    height: 42,
+    marginVertical: 4,
   },
-  tabBtn: {
-    flex: 1,
-    height: 36,
-    borderRadius: radius.md,
-    justifyContent: 'center',
+  chipsScroll: {
+    paddingHorizontal: spacing.md,
+    gap: 8,
     alignItems: 'center',
-    paddingHorizontal: 4,
   },
-  tabLabel: {
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+    borderWidth: 1,
+  },
+  chipText: {
     fontSize: 11,
     fontWeight: '700',
   },

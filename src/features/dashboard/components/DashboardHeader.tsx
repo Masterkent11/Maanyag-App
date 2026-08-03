@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { Settings, Bell } from 'lucide-react-native';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { SettingsModal } from '../../settings/components/SettingsModal';
-import { labels } from '../../../shared/constants/labels';
+import { useLabels } from '../../../shared/constants/labels';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
 import { spacing } from '../../../shared/theme/spacing';
 import { typography } from '../../../shared/theme/typography';
@@ -20,6 +20,7 @@ function getInitials(name: string): string {
 export const DashboardHeader: React.FC = () => {
   const user = useAuth((s) => s.user);
   const openAuthModal = useAuth((s) => s.openAuthModal);
+  const labels = useLabels();
   const { themeColors } = useAppTheme();
   const [settingsOpen, setSettingsOpen] = useState(false);
 

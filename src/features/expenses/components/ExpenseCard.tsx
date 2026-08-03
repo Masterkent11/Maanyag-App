@@ -67,7 +67,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    marginHorizontal: 16,
     marginBottom: 8,
     borderRadius: radius.md,
     borderWidth: 1,

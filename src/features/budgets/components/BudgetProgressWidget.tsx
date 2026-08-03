@@ -7,7 +7,6 @@ import { useDashboardStore } from '../../dashboard/store/dashboard.store';
 import { colors } from '../../../shared/theme/colors';
 import { radius } from '../../../shared/theme/radius';
 import { spacing } from '../../../shared/theme/spacing';
-import { typography } from '../../../shared/theme/typography';
 
 export const BudgetProgressWidget: React.FC = () => {
   const { themeColors, isDark } = useAppTheme();
@@ -25,75 +24,133 @@ export const BudgetProgressWidget: React.FC = () => {
   const getAlertColor = () => {
     if (percentage >= 90) return colors.status.danger;
     if (percentage >= 75) return colors.status.warning;
-    return colors.brand.coral;
+    return themeColors.accent;
   };
 
   const formatCurrency = (n: number) =>
     n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+  if (noBudgetConfigured) {
+    return (
+      <View
+        style={[
+          styles.compactContainer,
+          {
+            backgroundColor: isDark ? themeColors.card : '#FFFFFF',
+            borderColor: themeColors.border,
+          },
+        ]}
+      >
+        <View style={styles.compactLeft}>
+          <View style={[styles.iconWrap, { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : '#F5EFFA' }]}>
+            <PieChart size={18} color={themeColors.primary} />
+          </View>
+          <View style={styles.compactTextGroup}>
+            <Text style={[styles.compactTitle, { color: themeColors.text }]}>Monthly Budget</Text>
+            <Text style={[styles.compactSub, { color: themeColors.subtext }]}>No budget configured yet</Text>
+          </View>
+        </View>
+
+        <TouchableOpacity
+          style={[styles.setBudgetBtn, { borderColor: themeColors.accent }]}
+          onPress={() => router.push('/(tabs)/expenses')}
+          activeOpacity={0.75}
+        >
+          <Plus size={12} color={themeColors.accent} />
+          <Text style={[styles.setBudgetBtnText, { color: themeColors.accent }]}>Set Budget</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   return (
     <View style={[styles.container, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
-      {/* Header */}
       <View style={styles.header}>
         <View style={styles.titleRow}>
-          <PieChart size={18} color={colors.brand.plum} />
+          <PieChart size={18} color={themeColors.primary} />
           <Text style={[styles.title, { color: themeColors.text }]}>Monthly Budget</Text>
         </View>
-        {!noBudgetConfigured && (
-          <View style={[styles.percentBadge, { backgroundColor: getAlertColor() + '20' }]}>
-            <Text style={[styles.percentText, { color: getAlertColor() }]}>{percentage}% spent</Text>
-          </View>
-        )}
+        <View style={[styles.percentBadge, { backgroundColor: getAlertColor() + '20' }]}>
+          <Text style={[styles.percentText, { color: getAlertColor() }]}>{percentage}% spent</Text>
+        </View>
       </View>
 
-      {noBudgetConfigured ? (
-        /* No Budget Configured State */
-        <View style={styles.noBudgetWrap}>
-          <Text style={[styles.noBudgetText, { color: themeColors.subtext }]}>
-            No monthly budget configured yet.
-          </Text>
-          <TouchableOpacity
-            style={[styles.setBudgetBtn, { borderColor: colors.brand.coral }]}
-            onPress={() => router.push('/(tabs)/expenses')}
-            activeOpacity={0.7}
-          >
-            <Plus size={14} color={colors.brand.coral} />
-            <Text style={styles.setBudgetBtnText}>Set Monthly Budget</Text>
-          </TouchableOpacity>
+      <View style={styles.statsRow}>
+        <View style={styles.statBlock}>
+          <Text style={[styles.statLabel, { color: themeColors.subtext }]}>Remaining</Text>
+          <Text style={[styles.statValue, { color: themeColors.text }]}>₱{formatCurrency(remaining)}</Text>
         </View>
-      ) : (
-        /* Active Budget State */
-        <>
-          <View style={styles.statsRow}>
-            <View style={styles.statBlock}>
-              <Text style={[styles.statLabel, { color: themeColors.subtext }]}>Remaining</Text>
-              <Text style={[styles.statValue, { color: themeColors.text }]}>₱{formatCurrency(remaining)}</Text>
-            </View>
-            <View style={styles.statBlock}>
-              <Text style={[styles.statLabel, { color: themeColors.subtext }]}>Spent</Text>
-              <Text style={[styles.statValue, { color: themeColors.text }]}>₱{formatCurrency(currentSpent)}</Text>
-            </View>
-            <View style={styles.statBlock}>
-              <Text style={[styles.statLabel, { color: themeColors.subtext }]}>Monthly Limit</Text>
-              <Text style={[styles.statValue, { color: themeColors.text }]}>₱{formatCurrency(monthlyLimit)}</Text>
-            </View>
-          </View>
+        <View style={styles.statBlock}>
+          <Text style={[styles.statLabel, { color: themeColors.subtext }]}>Spent</Text>
+          <Text style={[styles.statValue, { color: themeColors.text }]}>₱{formatCurrency(currentSpent)}</Text>
+        </View>
+        <View style={styles.statBlock}>
+          <Text style={[styles.statLabel, { color: themeColors.subtext }]}>Monthly Limit</Text>
+          <Text style={[styles.statValue, { color: themeColors.text }]}>₱{formatCurrency(monthlyLimit)}</Text>
+        </View>
+      </View>
 
-          <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F0EDF1' }]}>
-            <View
-              style={[
-                styles.progressBar,
-                { width: `${Math.min(percentage, 100)}%`, backgroundColor: getAlertColor() },
-              ]}
-            />
-          </View>
-        </>
-      )}
+      <View style={[styles.progressTrack, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F0EDF1' }]}>
+        <View
+          style={[
+            styles.progressBar,
+            { width: `${Math.min(percentage, 100)}%`, backgroundColor: getAlertColor() },
+          ]}
+        />
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  compactContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginHorizontal: spacing.md,
+    marginVertical: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+  },
+  compactLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  iconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  compactTextGroup: {
+    gap: 1,
+  },
+  compactTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  compactSub: {
+    fontSize: 11,
+    fontWeight: '500',
+  },
+  setBudgetBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radius.full,
+  },
+  setBudgetBtnText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
   container: {
     marginHorizontal: spacing.md,
     marginVertical: spacing.xs,
@@ -113,7 +170,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   title: {
-    fontSize: typography.sizes.md,
+    fontSize: 14,
     fontWeight: '700',
   },
   percentBadge: {
@@ -122,7 +179,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
   },
   percentText: {
-    fontSize: typography.sizes.xs,
+    fontSize: 11,
     fontWeight: '700',
   },
   statsRow: {
@@ -138,7 +195,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   statValue: {
-    fontSize: typography.sizes.sm,
+    fontSize: 13,
     fontWeight: '800',
   },
   progressTrack: {
@@ -149,28 +206,5 @@ const styles = StyleSheet.create({
   progressBar: {
     height: '100%',
     borderRadius: 4,
-  },
-  noBudgetWrap: {
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-    gap: spacing.xs,
-  },
-  noBudgetText: {
-    fontSize: typography.sizes.xs,
-    textAlign: 'center',
-  },
-  setBudgetBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xxs,
-    borderWidth: 1,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.full,
-  },
-  setBudgetBtnText: {
-    color: colors.brand.coral,
-    fontSize: typography.sizes.xs,
-    fontWeight: '700',
   },
 });
