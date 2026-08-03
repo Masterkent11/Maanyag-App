@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ArrowRight, Sparkles } from 'lucide-react-native';
+import { ArrowRight, Lightbulb } from 'lucide-react-native';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
 import { EmptyState } from '../../../shared/ui/EmptyState';
 import { colors } from '../../../shared/theme/colors';
@@ -20,13 +20,11 @@ export const AIInsightsCard: React.FC = () => {
 
   if (!insight) {
     return (
-      <View style={[styles.card, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
-        <EmptyState
-          icon={Sparkles}
-          title="No financial insights yet"
-          subtitle="Scan your first receipt to receive personalized AI insights and budget forecasts."
-        />
-      </View>
+      <EmptyState
+        icon={Lightbulb}
+        title="No financial insights yet"
+        subtitle="Scan your first receipt to receive personalized AI insights and budget forecasts."
+      />
     );
   }
 

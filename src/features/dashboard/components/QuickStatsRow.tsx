@@ -1,15 +1,14 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { Receipt, Zap } from 'lucide-react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { Receipt, Zap, Radio, PiggyBank } from 'lucide-react-native';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
 import { useExpensesQuery } from '../../expenses/hooks/useExpensesQuery';
 import { colors } from '../../../shared/theme/colors';
 import { radius } from '../../../shared/theme/radius';
 import { spacing } from '../../../shared/theme/spacing';
-import { typography } from '../../../shared/theme/typography';
 
 export const QuickStatsRow: React.FC = () => {
-  const { themeColors } = useAppTheme();
+  const { themeColors, isDark } = useAppTheme();
   const { expenses } = useExpensesQuery();
 
   const utilityTotal = expenses
@@ -19,66 +18,123 @@ export const QuickStatsRow: React.FC = () => {
   const receiptCount = expenses.length;
 
   const formatCurrency = (n: number) =>
-    `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+    `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+
+  const stats = [
+    {
+      id: 'utility',
+      Icon: Zap,
+      color: colors.status.warning,
+      bg: 'rgba(254, 240, 235, 0.8)',
+      label: 'Utilities',
+      value: formatCurrency(utilityTotal),
+      sub: 'this month',
+    },
+    {
+      id: 'archived',
+      Icon: Receipt,
+      color: colors.brand.mauve,
+      bg: 'rgba(243, 236, 245, 0.8)',
+      label: 'Archived',
+      value: `${receiptCount}`,
+      sub: 'receipts',
+    },
+    {
+      id: 'bulletins',
+      Icon: Radio,
+      color: colors.brand.coral,
+      bg: 'rgba(255, 240, 234, 0.8)',
+      label: 'Bulletins',
+      value: '3 Live',
+      sub: 'advisories',
+    },
+    {
+      id: 'budget',
+      Icon: PiggyBank,
+      color: colors.status.success,
+      bg: 'rgba(234, 250, 241, 0.8)',
+      label: 'Budget',
+      value: '₱5,000',
+      sub: 'monthly limit',
+    },
+  ];
 
   return (
-    <View style={styles.row}>
-      {/* Utilities Stat */}
-      <View style={[styles.card, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
-        <View style={[styles.iconWrap, { backgroundColor: '#FEF0EB' }]}>
-          <Zap size={18} color={colors.brand.coral} strokeWidth={2.2} />
-        </View>
-        <Text style={[styles.label, { color: themeColors.subtext }]}>Utilities</Text>
-        <Text style={[styles.value, { color: themeColors.text }]}>{formatCurrency(utilityTotal)}</Text>
-        <Text style={[styles.sublabel, { color: themeColors.subtext }]}>this month</Text>
-      </View>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.scrollContent}
+    >
+      {stats.map((item) => {
+        const ItemIcon = item.Icon;
+        return (
+          <View
+            key={item.id}
+            style={[
+              styles.card,
+              {
+                backgroundColor: isDark ? themeColors.card : '#FFFFFF',
+                borderColor: themeColors.border,
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.iconWrap,
+                { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : item.bg },
+              ]}
+            >
+              <ItemIcon size={16} color={item.color} strokeWidth={2.2} />
+            </View>
 
-      {/* Receipts Stat */}
-      <View style={[styles.card, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
-        <View style={[styles.iconWrap, { backgroundColor: '#F3ECF5' }]}>
-          <Receipt size={18} color={colors.brand.mauve} strokeWidth={2.2} />
-        </View>
-        <Text style={[styles.label, { color: themeColors.subtext }]}>Archived</Text>
-        <Text style={[styles.value, { color: themeColors.text }]}>{receiptCount}</Text>
-        <Text style={[styles.sublabel, { color: themeColors.subtext }]}>receipts</Text>
-      </View>
-    </View>
+            <View style={styles.textGroup}>
+              <Text style={[styles.label, { color: themeColors.subtext }]}>{item.label}</Text>
+              <Text style={[styles.value, { color: themeColors.text }]}>{item.value}</Text>
+              <Text style={[styles.sublabel, { color: themeColors.subtext }]}>{item.sub}</Text>
+            </View>
+          </View>
+        );
+      })}
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginHorizontal: spacing.md,
-    marginVertical: spacing.xs,
+  scrollContent: {
+    paddingHorizontal: spacing.md,
+    gap: spacing.xs,
+    paddingVertical: 4,
   },
   card: {
-    flex: 1,
-    padding: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: 142,
+    padding: 10,
     borderRadius: radius.lg,
     borderWidth: 1,
-    gap: 2,
+    gap: 8,
   },
   iconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.md,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: spacing.xs,
+  },
+  textGroup: {
+    flex: 1,
   },
   label: {
-    fontSize: typography.sizes.xs,
+    fontSize: 10,
     fontWeight: '600',
   },
   value: {
-    fontSize: typography.sizes.xl,
+    fontSize: 14,
     fontWeight: '800',
-    marginTop: 2,
+    marginTop: 1,
   },
   sublabel: {
-    fontSize: 11,
+    fontSize: 9,
     fontWeight: '500',
   },
 });

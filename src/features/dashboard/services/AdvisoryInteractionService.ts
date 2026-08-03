@@ -1,5 +1,6 @@
 import { Share, Linking, Alert } from 'react-native';
 import { PublicAdvisory } from '../domain/PublicAdvisory';
+import { NotificationService } from '../../../core/notifications/NotificationService';
 
 export class AdvisoryInteractionService {
   /**
@@ -28,10 +29,13 @@ export class AdvisoryInteractionService {
   }
 
   /**
-   * Prompt reminder alert notification
+   * Prompt reminder alert notification and schedule push notification
    */
-  static showReminderAlert(advisoryTitle: string, isSetting: boolean): void {
+  static showReminderAlert(advisoryTitle: string, isSetting: boolean, advisory?: PublicAdvisory): void {
     if (isSetting) {
+      if (advisory) {
+        NotificationService.scheduleAdvisoryNotification(advisory.title, advisory.provider, advisory.time_window);
+      }
       Alert.alert(
         'Reminder Scheduled',
         `Maanyag will notify you before ${advisoryTitle} takes effect.`

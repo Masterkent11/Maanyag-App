@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { Modal, View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView } from 'react-native';
 import { Phone } from 'lucide-react-native';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
 import { radius } from '../../../shared/theme/radius';
@@ -31,9 +31,9 @@ export const AdvisoryDetailModal: React.FC<AdvisoryDetailModalProps> = ({
   if (!advisory) return null;
 
   return (
-    <Modal visible={!!advisory} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={[styles.modalContent, { backgroundColor: isDark ? themeColors.card : '#FFFFFF' }]}>
+    <Modal visible={!!advisory} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
+      <SafeAreaView style={[styles.fullScreenContainer, { backgroundColor: isDark ? themeColors.bg : '#FFFFFF' }]}>
+        <View style={styles.contentPadding}>
           <AdvisoryHeader
             provider={advisory.provider}
             postedAt={advisory.posted_at}
@@ -68,26 +68,26 @@ export const AdvisoryDetailModal: React.FC<AdvisoryDetailModalProps> = ({
             onShare={share}
           />
         </View>
-      </View>
+      </SafeAreaView>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
-  modalContent: { borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, maxHeight: '88%' },
-  scrollBody: { maxHeight: 420 },
-  title: { fontSize: 16, fontWeight: '800', lineHeight: 22 },
-  sectionTitle: { fontSize: 10, fontWeight: '800', letterSpacing: 0.6, marginTop: 10, marginBottom: 6 },
-  fullDetailsText: { fontSize: 13, lineHeight: 19 },
+  fullScreenContainer: { flex: 1 },
+  contentPadding: { flex: 1, padding: 20 },
+  scrollBody: { flex: 1 },
+  title: { fontSize: 20, fontWeight: '800', lineHeight: 26 },
+  sectionTitle: { fontSize: 11, fontWeight: '800', letterSpacing: 0.6, marginTop: 14, marginBottom: 6 },
+  fullDetailsText: { fontSize: 14, lineHeight: 22 },
   contactRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 12,
-    padding: 10,
+    marginTop: 14,
+    padding: 12,
     backgroundColor: '#F5EFFA',
     borderRadius: radius.md,
   },
-  contactText: { fontSize: 12, fontWeight: '700' },
+  contactText: { fontSize: 13, fontWeight: '700' },
 });

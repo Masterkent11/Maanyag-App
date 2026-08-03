@@ -1,6 +1,8 @@
+import { Remindable } from '../../../shared/types/remindable';
+
 export type ReminderStatus = '7_DAYS' | '3_DAYS' | 'DUE_TODAY' | 'OVERDUE';
 
-export interface ReminderEntity {
+export interface ReminderEntity extends Partial<Remindable> {
   id: string;
   userId: string;
   billerName: string;

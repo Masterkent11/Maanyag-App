@@ -3,44 +3,45 @@ import { View, Text, StyleSheet } from 'react-native';
 import { TrendingUp, Award } from 'lucide-react-native';
 import { useExpensesQuery } from '../../expenses/hooks/useExpensesQuery';
 import { useAnalytics } from '../../analytics/hooks/useAnalytics';
-import { colors } from '../../../shared/theme/colors';
+import { useAppTheme } from '../../../shared/providers/ThemeProvider';
 import { radius } from '../../../shared/theme/radius';
 import { spacing } from '../../../shared/theme/spacing';
-import { typography } from '../../../shared/theme/typography';
 
 export const HeroSpendingCard: React.FC = () => {
   const { expenses } = useExpensesQuery();
   const { summary } = useAnalytics(expenses, 'Month');
+  const { themeColors, isDark } = useAppTheme();
 
-  const totalAmount = summary.totalSpent;
-  const formattedAmount = totalAmount.toLocaleString('en-PH', {
+  const formattedAmount = summary.totalSpent.toLocaleString('en-PH', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
   return (
-    <View style={styles.card}>
-      <View style={styles.topRow}>
-        <View>
-          <Text style={styles.label}>Gastos ngayong buwan</Text>
-          <View style={styles.amountRow}>
-            <Text style={styles.currencySymbol}>₱</Text>
-            <Text style={styles.amountText}>{formattedAmount}</Text>
-          </View>
-        </View>
-
-        <View style={[styles.trendBadge, { backgroundColor: 'rgba(255, 255, 255, 0.2)' }]}>
-          <TrendingUp size={12} color="#FFFFFF" strokeWidth={2.5} />
-          <Text style={styles.trendText}>{summary.expenseCount} entries</Text>
+    <View
+      style={[
+        styles.stripContainer,
+        { backgroundColor: themeColors.primary, borderColor: themeColors.border },
+      ]}
+    >
+      <View style={styles.leftGroup}>
+        <Text style={styles.label}>Gastos ngayong buwan</Text>
+        <View style={styles.amountRow}>
+          <Text style={[styles.currencySymbol, { color: themeColors.accent }]}>₱</Text>
+          <Text style={styles.amountText}>{formattedAmount}</Text>
         </View>
       </View>
 
       {summary.highestExpense && (
-        <View style={styles.subInfoRow}>
-          <Award size={13} color={colors.brand.coral} />
-          <Text style={styles.subInfoText}>
-            Pinakamataas: {summary.highestExpense.title} (₱{summary.highestExpense.amount.toLocaleString()})
+        <View style={styles.rightGroup}>
+          <Award size={12} color={themeColors.accent} />
+          <Text style={styles.topMerchantText} numberOfLines={1}>
+            {summary.highestExpense.title}
           </Text>
+          <View style={styles.countBadge}>
+            <TrendingUp size={10} color="#FFFFFF" />
+            <Text style={styles.countText}>{summary.expenseCount}</Text>
+          </View>
         </View>
       )}
     </View>
@@ -48,72 +49,62 @@ export const HeroSpendingCard: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  card: {
-    marginHorizontal: spacing.md,
-    marginVertical: spacing.xs,
-    padding: spacing.md,
-    borderRadius: radius.xl,
-    backgroundColor: colors.brand.primary,
-    overflow: 'hidden',
-    elevation: 4,
-    shadowColor: colors.brand.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    gap: spacing.xs,
-  },
-  topRow: {
+  stripContainer: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
+    marginHorizontal: spacing.md,
+    marginVertical: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: radius.lg,
+  },
+  leftGroup: {
+    gap: 1,
   },
   label: {
     color: 'rgba(255, 255, 255, 0.75)',
-    fontSize: typography.sizes.xs,
+    fontSize: 10,
     fontWeight: '600',
   },
   amountRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    marginTop: 2,
+    gap: 2,
   },
   currencySymbol: {
-    color: colors.brand.coral,
-    fontSize: typography.sizes.lg,
+    fontSize: 14,
     fontWeight: '800',
-    marginRight: 2,
   },
   amountText: {
     color: '#FFFFFF',
-    fontSize: 28,
+    fontSize: 18,
     fontWeight: '800',
-    letterSpacing: -0.5,
   },
-  trendBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: spacing.xs + 2,
-    paddingVertical: spacing.xxs,
-    borderRadius: radius.full,
-  },
-  trendText: {
-    color: '#FFFFFF',
-    fontSize: typography.sizes.xs,
-    fontWeight: '700',
-  },
-  subInfoRow: {
+  rightGroup: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginTop: 4,
-    paddingTop: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(255, 255, 255, 0.15)',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: radius.md,
+    maxWidth: '50%',
   },
-  subInfoText: {
-    color: 'rgba(255, 255, 255, 0.85)',
+  topMerchantText: {
+    color: '#FFFFFF',
     fontSize: 11,
-    fontWeight: '500',
+    fontWeight: '600',
+    flexShrink: 1,
+  },
+  countBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  countText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '800',
   },
 });

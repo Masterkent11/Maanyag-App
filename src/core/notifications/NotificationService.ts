@@ -57,6 +57,27 @@ export class NotificationService {
     }
   }
 
+  /**
+   * Schedules public utility advisory alert notification
+   */
+  static async scheduleAdvisoryNotification(title: string, provider: string, timeWindow: string): Promise<string> {
+    try {
+      const id = await Notifications.scheduleNotificationAsync({
+        content: {
+          title: `📢 ${provider}: ${title}`,
+          body: `Advisory schedule: ${timeWindow}. Click for details.`,
+          data: { provider, title },
+        },
+        trigger: { seconds: 10 } as any,
+      });
+      logger.info(`Scheduled advisory notification for ${title}`, { id });
+      return id;
+    } catch (error) {
+      logger.warn('Failed to schedule advisory notification', { error });
+      return '';
+    }
+  }
+
   static async cancelNotification(id: string): Promise<void> {
     try {
       await Notifications.cancelScheduledNotificationAsync(id);

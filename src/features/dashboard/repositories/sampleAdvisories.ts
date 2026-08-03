@@ -2,6 +2,7 @@ import { PublicAdvisory } from '../domain/PublicAdvisory';
 
 export const SAMPLE_PUBLIC_ADVISORIES: PublicAdvisory[] = [
   {
+    id: 'adv_fibeco_001',
     _id: 'adv_fibeco_001',
     fb_post_id: 'fb_story_fibeco_9921',
     provider: 'FIBECO Electric Co-op',
@@ -10,9 +11,10 @@ export const SAMPLE_PUBLIC_ADVISORIES: PublicAdvisory[] = [
     title: 'FIBECO Scheduled Power Interruption',
     summary: 'Line upgrading, clearing & 69kV transformer replacement affecting Maramag & Valencia Sub-offices.',
     fullDetails:
-      'First Bukidnon Electric Cooperative (FIBECO) announces a scheduled 9-hour power interruption affecting several barangays in Maramag and Valencia City. This interruption is necessary to perform essential line upgrading, pole replacement along the Sayre Highway corridor, and preventive maintenance of the main transformer units.\n\nAll affected consumers are advised to take necessary precautions and turn off heavy electrical appliances before the scheduled interruption.',
+      'First Bukidnon Electric Cooperative (FIBECO) announces a scheduled 9-hour power interruption affecting several barangays in Maramag and Valencia City. This interruption is necessary to perform essential line upgrading, pole replacement along the Sayre Highway corridor, and preventive maintenance of the main transformer units.',
     advisory_date: 'Aug 10, 2026',
     time_window: '8:00 AM - 5:00 PM',
+    targetDate: '2026-08-10T08:00:00.000Z',
     affected_areas: [
       'Maramag',
       'Brgy. Poblacion',
@@ -31,8 +33,10 @@ export const SAMPLE_PUBLIC_ADVISORIES: PublicAdvisory[] = [
     isPinned: true,
     contact_number: '(088) 828-2121',
     official_link: 'https://facebook.com/fibecoofficial',
+    isSubscribed: true,
   },
   {
+    id: 'adv_mwd_002',
     _id: 'adv_mwd_002',
     fb_post_id: 'fb_post_mwd_8812',
     provider: 'Maramag Water District',
@@ -41,9 +45,10 @@ export const SAMPLE_PUBLIC_ADVISORIES: PublicAdvisory[] = [
     title: 'Emergency Main Pipe Repair & Low Pressure Advisory',
     summary: 'Temporary low water pressure to zero water supply due to main line valve repair at Poblacion Pumping Station.',
     fullDetails:
-      'Maramag Water District (MWD) technical team is currently undertaking emergency maintenance and valve replacement on the 12-inch main distribution pipeline situated near the Poblacion Pumping Station. Water service interruption or severe pressure drops will be experienced in high-elevation barangays.\n\nWater rationing trucks are deployed in key residential areas. Please store sufficient water for domestic consumption.',
+      'Maramag Water District (MWD) technical team is currently undertaking emergency maintenance and valve replacement on the 12-inch main distribution pipeline situated near the Poblacion Pumping Station.',
     advisory_date: 'Aug 5, 2026',
     time_window: '1:00 PM - 6:00 PM',
+    targetDate: '2026-08-05T13:00:00.000Z',
     affected_areas: [
       'Maramag',
       'Brgy. Poblacion',
@@ -57,8 +62,10 @@ export const SAMPLE_PUBLIC_ADVISORIES: PublicAdvisory[] = [
     posted_at: '1 hr ago',
     severity: 'urgent',
     contact_number: '0917-123-4567',
+    isSubscribed: false,
   },
   {
+    id: 'adv_lgu_003',
     _id: 'adv_lgu_003',
     fb_post_id: 'fb_story_lgu_4490',
     provider: 'PDRRMO / LGU Maramag Alert',
@@ -67,9 +74,10 @@ export const SAMPLE_PUBLIC_ADVISORIES: PublicAdvisory[] = [
     title: 'Yellow Rainfall Advisory: Southwest Monsoon Watch',
     summary: 'Continuous heavy rainfall warning. Monitor low-lying river areas along Pulangi River corridor for flash floods.',
     fullDetails:
-      'The Provincial Disaster Risk Reduction and Management Office (PDRRMO) Bukidnon in coordination with LGU Maramag has issued a Yellow Rainfall Advisory. Continuous moderate to heavy rains induced by the Southwest Monsoon may trigger flash floods and landslides in low-lying riverbank communities.\n\nEmergency Response Units (ERU) are on standby 24/7. Citizens living near Pulangi River and Maramag Creek are advised to stay alert.',
+      'The Provincial Disaster Risk Reduction and Management Office (PDRRMO) Bukidnon in coordination with LGU Maramag has issued a Yellow Rainfall Advisory.',
     advisory_date: 'Aug 4, 2026',
     time_window: 'Active Notice (Until midnight)',
+    targetDate: '2026-08-04T23:59:59.000Z',
     affected_areas: [
       'Maramag',
       'Kuya',
@@ -84,8 +92,10 @@ export const SAMPLE_PUBLIC_ADVISORIES: PublicAdvisory[] = [
     posted_at: '2 hrs ago',
     severity: 'urgent',
     contact_number: '911 / 0917-999-LGU',
+    isSubscribed: true,
   },
   {
+    id: 'adv_dpwh_004',
     _id: 'adv_dpwh_004',
     fb_post_id: 'fb_post_dpwh_1029',
     provider: 'DPWH Bukidnon 2nd DEO',
@@ -94,16 +104,19 @@ export const SAMPLE_PUBLIC_ADVISORIES: PublicAdvisory[] = [
     title: 'Sayre Highway Slope Protection & Asphalt Overlay',
     summary: 'Single-lane traffic scheme along Sayre Highway Maramag - Don Carlos Boundary due to road maintenance.',
     fullDetails:
-      'Department of Public Works and Highways (DPWH) Bukidnon 2nd District Engineering Office informs the riding public of ongoing slope protection and asphalt re-blocking operations along Sayre Highway. Expect light to moderate traffic delays near the Maramag bypass junction.\n\nFlagmen and directional signs are installed to guide motorists safely.',
+      'Department of Public Works and Highways (DPWH) Bukidnon 2nd District Engineering Office informs the riding public of ongoing slope protection and asphalt re-blocking operations.',
     advisory_date: 'Aug 4-12, 2026',
     time_window: '7:00 AM - 6:00 PM Daily',
+    targetDate: '2026-08-04T07:00:00.000Z',
     affected_areas: ['Maramag', 'Don Carlos', 'Sayre Highway Corridor', 'Base Camp'],
     raw_image_url: 'https://images.unsplash.com/photo-1590674899484-d5640e854abe?q=80&w=800&auto=format&fit=crop',
     is_story: false,
     posted_at: '4 hrs ago',
     severity: 'warning',
+    isSubscribed: false,
   },
   {
+    id: 'adv_dti_005',
     _id: 'adv_dti_005',
     fb_post_id: 'fb_post_dti_3021',
     provider: 'DTI Bukidnon Field Office',
@@ -112,16 +125,19 @@ export const SAMPLE_PUBLIC_ADVISORIES: PublicAdvisory[] = [
     title: 'Weekly Suggested Retail Prices (SRP) Monitor',
     summary: 'Updated SRP price guide for rice, canned goods, cooking oil, and sugar in Maramag & Valencia markets.',
     fullDetails:
-      'Department of Trade and Industry (DTI) Bukidnon releases the updated Price Monitoring Report for essential prime commodities. Prices for canned goods, local rice, milk, and household sanitation items remain stable across public markets and supermarkets in Maramag, Valencia, and Malaybalay.\n\nConsumers are encouraged to report overpricing via the DTI Hotline.',
+      'Department of Trade and Industry (DTI) Bukidnon releases the updated Price Monitoring Report for essential prime commodities.',
     advisory_date: 'Effective Aug 1-15, 2026',
     time_window: 'Bi-Weekly Advisory',
+    targetDate: '2026-08-01T00:00:00.000Z',
     affected_areas: ['Maramag', 'Valencia City', 'Malaybalay City', 'Don Carlos', 'Manolo Fortich'],
     is_story: false,
     posted_at: 'Yesterday',
     severity: 'info',
     contact_number: '1-DTI (1-384)',
+    isSubscribed: false,
   },
   {
+    id: 'adv_lgu_006',
     _id: 'adv_lgu_006',
     fb_post_id: 'fb_post_bph_5510',
     provider: 'Bukidnon Provincial Hospital - Maramag',
@@ -130,12 +146,14 @@ export const SAMPLE_PUBLIC_ADVISORIES: PublicAdvisory[] = [
     title: 'Free Community Health Screening & Blood Donation Drive',
     summary: 'Free consultation, blood sugar screening, and mobile blood donation drive at Maramag Municipal Gymnasium.',
     fullDetails:
-      'The Provincial Health Office of Bukidnon in partnership with BPH Maramag invites all residents to a one-day health wellness mission. Services offered include free doctor consultation, FBS test, blood pressure check, and blood donation drive.',
+      'The Provincial Health Office of Bukidnon in partnership with BPH Maramag invites all residents to a one-day health wellness mission.',
     advisory_date: 'Aug 15, 2026',
     time_window: '8:00 AM - 3:00 PM',
+    targetDate: '2026-08-15T08:00:00.000Z',
     affected_areas: ['Maramag', 'Brgy. Poblacion', 'South Poblacion', 'Anongan', 'Panadtalan'],
     is_story: false,
     posted_at: '2 days ago',
     severity: 'info',
+    isSubscribed: false,
   },
 ];

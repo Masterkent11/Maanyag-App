@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Settings } from 'lucide-react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { Settings, Bell } from 'lucide-react-native';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { SettingsModal } from '../../settings/components/SettingsModal';
 import { labels } from '../../../shared/constants/labels';
@@ -25,6 +25,10 @@ export const DashboardHeader: React.FC = () => {
 
   const displayName = user?.displayName || labels.dashboard.defaultUser;
 
+  const handleNotificationPress = () => {
+    Alert.alert('Notifications Center', 'You have 3 active community advisories and bill reminders.');
+  };
+
   return (
     <View style={styles.header}>
       <TouchableOpacity
@@ -42,6 +46,14 @@ export const DashboardHeader: React.FC = () => {
       </TouchableOpacity>
 
       <View style={styles.headerRight}>
+        <TouchableOpacity
+          onPress={handleNotificationPress}
+          style={[styles.iconBtn, { backgroundColor: themeColors.card, borderColor: themeColors.border, marginRight: 8 }]}
+          activeOpacity={0.7}
+        >
+          <Bell size={18} color={themeColors.text} strokeWidth={2} />
+        </TouchableOpacity>
+
         <TouchableOpacity
           onPress={() => setSettingsOpen(true)}
           style={[styles.iconBtn, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}
