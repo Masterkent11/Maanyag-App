@@ -1,30 +1,68 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { Plus, BarChart3 } from 'lucide-react-native';
-import { useExpenseStore } from '../store/expense.store';
+import { View, Text, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
+import { ChevronLeft, MoreHorizontal } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
-import { labels } from '../../../shared/constants/labels';
-import { expenseStyles } from '../styles/expense.styles';
+import { spacing } from '../../../shared/theme/spacing';
 
-export const ExpenseHeader: React.FC = () => {
+interface ExpenseHeaderProps {
+  onBack?: () => void;
+  title?: string;
+  onMorePress?: () => void;
+}
+
+export const ExpenseHeader: React.FC<ExpenseHeaderProps> = ({ onBack, title = 'Add Expense', onMorePress }) => {
+  const router = useRouter();
   const { themeColors } = useAppTheme();
-  const setAddModalOpen = useExpenseStore((s) => s.setAddModalOpen);
+
+  const handleBackPress = () => {
+    if (onBack) {
+      onBack();
+    } else if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/(tabs)/expenses');
+    }
+  };
 
   return (
-    <View style={expenseStyles.header}>
-      <View style={expenseStyles.headerLeft}>
-        <View style={expenseStyles.headerIconWrap}>
-          <BarChart3 size={22} color="#FFFFFF" strokeWidth={2.2} />
-        </View>
-        <View>
-          <Text style={[expenseStyles.title, { color: themeColors.text }]}>{labels.expenses.screenTitle}</Text>
-          <Text style={[expenseStyles.subtitle, { color: themeColors.subtext }]}>Track gastos at utilities</Text>
-        </View>
+    <View style={[styles.headerBanner, { backgroundColor: themeColors.primary }]}>
+      <StatusBar barStyle="light-content" />
+      <View style={styles.topRow}>
+        <TouchableOpacity onPress={handleBackPress} style={styles.iconBtn} activeOpacity={0.7} accessibilityLabel="Back">
+          <ChevronLeft size={26} color="#FFFFFF" strokeWidth={2.5} />
+        </TouchableOpacity>
+
+        <Text style={styles.title}>{title}</Text>
+
+        <TouchableOpacity onPress={onMorePress} style={styles.iconBtn} activeOpacity={0.7} accessibilityLabel="More options">
+          <MoreHorizontal size={24} color="#FFFFFF" strokeWidth={2.2} />
+        </TouchableOpacity>
       </View>
-      <TouchableOpacity style={expenseStyles.addBtn} onPress={() => setAddModalOpen(true)} activeOpacity={0.8}>
-        <Plus size={18} color="#FFFFFF" strokeWidth={2.5} />
-        <Text style={expenseStyles.addBtnText}>Add</Text>
-      </TouchableOpacity>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  headerBanner: {
+    height: 140,
+    paddingTop: 50,
+    paddingHorizontal: spacing.lg,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  iconBtn: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '700',
+  },
+});

@@ -66,6 +66,22 @@ export class SQLiteExpenseRepository implements ExpenseRepository {
       updatedAt: now,
     };
 
+    if (newExpense.attachment) {
+      await db.runAsync(
+        `INSERT INTO expense_attachments (id, expense_id, uri, mime_type, file_name, file_size, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
+          newExpense.attachment.id,
+          newExpense.id,
+          newExpense.attachment.uri,
+          newExpense.attachment.mimeType,
+          newExpense.attachment.fileName,
+          newExpense.attachment.fileSize,
+          newExpense.attachment.createdAt || now,
+        ]
+      );
+    }
+
     await db.runAsync(
       `INSERT INTO expenses (id, user_id, receipt_id, title, amount, category, payment_method, date, is_utility, notes, sync_status, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)`,
@@ -86,7 +102,7 @@ export class SQLiteExpenseRepository implements ExpenseRepository {
     );
 
     await SyncQueue.enqueue('expense', newExpense.id, 'INSERT', newExpense as unknown as Record<string, unknown>);
-    logger.info('Created expense record locally in SQLite and queued sync', { id: newExpense.id });
+    logger.info('Created expense record locally in SQLite and queued sync', { id: newExpense.id, hasAttachment: !!newExpense.attachment });
     return newExpense;
   }
 

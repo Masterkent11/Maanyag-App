@@ -160,8 +160,20 @@ async function initializeTables(db: SQLite.SQLiteDatabase): Promise<void> {
         updated_at TEXT NOT NULL DEFAULT (datetime('now'))
       );
 
+      CREATE TABLE IF NOT EXISTS expense_attachments (
+        id TEXT PRIMARY KEY NOT NULL,
+        expense_id TEXT NOT NULL,
+        uri TEXT NOT NULL,
+        mime_type TEXT NOT NULL,
+        file_name TEXT NOT NULL,
+        file_size INTEGER NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        FOREIGN KEY (expense_id) REFERENCES expenses(id) ON DELETE CASCADE
+      );
+
       CREATE INDEX IF NOT EXISTS idx_expenses_user_date ON expenses(user_id, date DESC);
       CREATE INDEX IF NOT EXISTS idx_expenses_sync ON expenses(sync_status);
+      CREATE INDEX IF NOT EXISTS idx_expense_attachments_expense ON expense_attachments(expense_id);
       CREATE INDEX IF NOT EXISTS idx_receipts_fingerprint ON receipts(fingerprint);
       CREATE INDEX IF NOT EXISTS idx_sync_queue_status ON sync_queue(status, created_at ASC);
       CREATE INDEX IF NOT EXISTS idx_budgets_user ON budgets(user_id);
