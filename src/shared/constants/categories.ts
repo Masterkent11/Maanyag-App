@@ -2,22 +2,22 @@ import { CategoryType } from '../../features/expenses/domain/Expense';
 
 export interface CategoryInfo {
   name: CategoryType;
-  icon: string;
+  icon: string; // Lucide icon component name (e.g. 'Zap', 'Droplets')
   tagalogName: string;
 }
 
 export const CATEGORY_METADATA: Record<CategoryType, CategoryInfo> = {
-  Electricity: { name: 'Electricity', icon: '⚡', tagalogName: 'Kuryente' },
-  Water: { name: 'Water', icon: '💧', tagalogName: 'Tubig' },
-  Internet: { name: 'Internet', icon: '🌐', tagalogName: 'Internet' },
-  Grocery: { name: 'Grocery', icon: '🛒', tagalogName: 'Grocery' },
-  Food: { name: 'Food', icon: '🍔', tagalogName: 'Pagkain' },
-  Transportation: { name: 'Transportation', icon: '🚗', tagalogName: 'Biyahe' },
-  Shopping: { name: 'Shopping', icon: '🛍️', tagalogName: 'Shopping' },
-  Healthcare: { name: 'Healthcare', icon: '🏥', tagalogName: 'Kalusugan' },
-  Education: { name: 'Education', icon: '🎓', tagalogName: 'Edukasyon' },
-  Entertainment: { name: 'Entertainment', icon: '🎬', tagalogName: 'Libangan' },
-  Others: { name: 'Others', icon: '📦', tagalogName: 'Iba pa' },
+  Electricity: { name: 'Electricity', icon: 'Zap', tagalogName: 'Kuryente' },
+  Water: { name: 'Water', icon: 'Droplets', tagalogName: 'Tubig' },
+  Internet: { name: 'Internet', icon: 'Wifi', tagalogName: 'Internet' },
+  Grocery: { name: 'Grocery', icon: 'ShoppingCart', tagalogName: 'Grocery' },
+  Food: { name: 'Food', icon: 'UtensilsCrossed', tagalogName: 'Pagkain' },
+  Transportation: { name: 'Transportation', icon: 'Car', tagalogName: 'Biyahe' },
+  Shopping: { name: 'Shopping', icon: 'ShoppingBag', tagalogName: 'Shopping' },
+  Healthcare: { name: 'Healthcare', icon: 'HeartPulse', tagalogName: 'Kalusugan' },
+  Education: { name: 'Education', icon: 'GraduationCap', tagalogName: 'Edukasyon' },
+  Entertainment: { name: 'Entertainment', icon: 'Clapperboard', tagalogName: 'Libangan' },
+  Others: { name: 'Others', icon: 'MoreHorizontal', tagalogName: 'Iba pa' },
 };
 
 export const CATEGORY_LIST: (CategoryType | 'All')[] = [

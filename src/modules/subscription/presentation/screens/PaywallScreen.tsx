@@ -79,7 +79,7 @@ export const PaywallScreen: React.FC = () => {
 
         {/* Title & Subtitle */}
         <Text style={[styles.title, { color: themeColors.text }]}>Maanyag PRO</Text>
-        <Text style={styles.proSubtitle}>✨ AI Financial Assistant</Text>
+        <Text style={styles.proSubtitle}>AI Financial Assistant</Text>
         <Text style={[styles.description, { color: themeColors.subtext }]}>
           Unlock powerful money management with goals, budgets, syncing, and unlimited accounts tools.
         </Text>

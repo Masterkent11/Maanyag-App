@@ -23,7 +23,7 @@ function getEnv(): EnvConfig {
 
   const parsed = envSchema.safeParse(rawEnv);
   if (!parsed.success) {
-    console.warn('⚠️ Environment variable warning:', parsed.error.format());
+    console.warn('[ENV] Environment variable warning:', parsed.error.format());
     return envSchema.parse({});
   }
 
