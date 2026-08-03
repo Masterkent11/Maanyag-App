@@ -1,10 +1,10 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import { Download, FileText } from 'lucide-react-native';
 import { Expense } from '../../expenses/domain/Expense';
 import { ExportService } from '../services/ExportService';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
-import { spacing } from '../../../shared/theme/spacing';
+import { analyticsStyles } from '../styles/analytics.styles';
 
 interface ExportActionsProps {
   expenses: Expense[];
@@ -26,34 +26,31 @@ export const ExportActions: React.FC<ExportActionsProps> = ({ expenses, totalSpe
   const handleExportPDF = async () => {
     try {
       const html = ExportService.generatePDFHTML(expenses, totalSpent);
-      Alert.alert('PDF Report Ready', 'Generated PDF report payload.');
+      Alert.alert('PDF Report Ready', 'Generated PDF report html payload.');
     } catch (err: any) {
       Alert.alert('PDF Export Failed', err.message || 'Could not export PDF.');
     }
   };
 
   return (
-    <View style={styles.exportGroup}>
-      <TouchableOpacity onPress={handleExportCSV} style={[styles.iconBtn, { backgroundColor: themeColors.surface }]} activeOpacity={0.7}>
+    <View style={analyticsStyles.exportRow}>
+      <TouchableOpacity
+        onPress={handleExportCSV}
+        style={[analyticsStyles.exportBtn, { backgroundColor: themeColors.surface }]}
+        activeOpacity={0.7}
+      >
         <Download size={18} color={themeColors.primary} />
+        <Text style={[analyticsStyles.exportBtnText, { color: themeColors.primary }]}>Export CSV</Text>
       </TouchableOpacity>
-      <TouchableOpacity onPress={handleExportPDF} style={[styles.iconBtn, { backgroundColor: themeColors.surface }]} activeOpacity={0.7}>
-        <FileText size={18} color={themeColors.primary} />
+
+      <TouchableOpacity
+        onPress={handleExportPDF}
+        style={[analyticsStyles.exportBtn, { backgroundColor: themeColors.primary }]}
+        activeOpacity={0.7}
+      >
+        <FileText size={18} color="#FFFFFF" />
+        <Text style={[analyticsStyles.exportBtnText, { color: '#FFFFFF' }]}>Export PDF</Text>
       </TouchableOpacity>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  exportGroup: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-  },
-  iconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-});

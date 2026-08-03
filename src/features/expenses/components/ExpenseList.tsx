@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlatList } from 'react-native';
+import { View } from 'react-native';
 import { Wallet } from 'lucide-react-native';
 import { Expense } from '../domain/Expense';
 import { ExpenseCard } from './ExpenseCard';
@@ -24,12 +24,10 @@ export const ExpenseList: React.FC<ExpenseListProps> = ({ data, isLoading }) => 
   }
 
   return (
-    <FlatList
-      data={data}
-      keyExtractor={(item) => item.id}
-      contentContainerStyle={expenseStyles.listContent}
-      showsVerticalScrollIndicator={false}
-      renderItem={({ item }) => <ExpenseCard item={item} />}
-    />
+    <View style={expenseStyles.listContent}>
+      {data.map((item) => (
+        <ExpenseCard key={item.id} item={item} />
+      ))}
+    </View>
   );
 };

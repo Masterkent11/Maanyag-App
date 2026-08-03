@@ -1,11 +1,6 @@
 export interface ChartPoint {
-  label: string;
+  timestamp: number;
   value: number;
-  date?: string;
-  category?: string;
-}
-
-export interface ComputedChartPoint extends ChartPoint {
-  x: number;
-  y: number;
+  label: string;
+  dateStr?: string;
 }

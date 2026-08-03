@@ -5,11 +5,10 @@ import { SyncQueue } from '../../../core/sync/SyncQueue';
 import { logger } from '../../../core/logger';
 
 export class SQLiteExpenseRepository implements ExpenseRepository {
-  async getAll(userId: string): Promise<Expense[]> {
+  async getAll(userId?: string): Promise<Expense[]> {
     const db = await getDatabase();
     const rows = await db.getAllAsync<any>(
-      'SELECT * FROM expenses WHERE user_id = ? ORDER BY date DESC',
-      [userId]
+      'SELECT * FROM expenses ORDER BY date DESC'
     );
 
     return rows.map((row: any) => ({

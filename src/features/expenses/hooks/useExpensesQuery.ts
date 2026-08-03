@@ -12,12 +12,12 @@ export function useExpensesQuery() {
   const selectedCategory = useExpenseStore((s) => s.selectedCategory);
 
   const query = useQuery({
-    queryKey: ['expenses', user?.id],
+    queryKey: ['expenses', user?.id || 'local'],
     queryFn: async () => {
-      if (!user) return [];
-      return GetExpensesUseCase.execute(user.id);
+      const activeId = user?.id || 'local_user';
+      return GetExpensesUseCase.execute(activeId);
     },
-    enabled: !!user,
+    enabled: true,
   });
 
   useEffect(() => {

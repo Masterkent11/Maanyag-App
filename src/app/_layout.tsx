@@ -1,5 +1,6 @@
 import React from 'react';
 import { Stack } from 'expo-router';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AppQueryProvider } from '../shared/providers/QueryProvider';
 import { ThemeProvider } from '../shared/providers/ThemeProvider';
 
@@ -16,10 +17,12 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   return (
-    <AppQueryProvider>
-      <ThemeProvider>
-        <RootLayoutNav />
-      </ThemeProvider>
-    </AppQueryProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AppQueryProvider>
+        <ThemeProvider>
+          <RootLayoutNav />
+        </ThemeProvider>
+      </AppQueryProvider>
+    </GestureHandlerRootView>
   );
 }

@@ -1,14 +1,9 @@
-export const CHART_DIMENSIONS = {
-  SVG_WIDTH: 320,
-  SVG_HEIGHT: 160,
-  PADDING_X: 24,
-  PADDING_Y: 30,
-  BAR_WIDTH: 22,
-  TOOLTIP_WIDTH: 72,
-  TOOLTIP_HEIGHT: 28,
-  POINT_RADIUS_NORMAL: 4,
-  POINT_RADIUS_ACTIVE: 7,
+export const ANALYTICS_LAYOUT = {
+  CARD_SPACING: 24,
+  CARD_RADIUS: 24,
+  PADDING_HORIZONTAL: 20,
+  MIN_TOUCH_TARGET: 44,
+  CHART_HEIGHT: 220,
 } as const;
 
-export const TIMEFRAME_OPTIONS = ['Day', 'Week', 'Month', 'Year'] as const;
-export const CHART_TYPE_OPTIONS = ['Line', 'Bar', 'Pie'] as const;
+export const TIMEFRAMES = ['Day', 'Week', 'Month', 'Year'] as const;

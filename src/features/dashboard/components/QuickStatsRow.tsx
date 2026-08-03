@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Receipt, Zap } from 'lucide-react-native';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
-import { useDashboardStore } from '../store/dashboard.store';
+import { useExpensesQuery } from '../../expenses/hooks/useExpensesQuery';
 import { colors } from '../../../shared/theme/colors';
 import { radius } from '../../../shared/theme/radius';
 import { spacing } from '../../../shared/theme/spacing';
@@ -10,10 +10,13 @@ import { typography } from '../../../shared/theme/typography';
 
 export const QuickStatsRow: React.FC = () => {
   const { themeColors } = useAppTheme();
-  const snapshot = useDashboardStore((s) => s.snapshot);
+  const { expenses } = useExpensesQuery();
 
-  const utilityTotal = snapshot?.spendingSummary.utilityTotal ?? 0;
-  const receiptCount = snapshot?.recentReceipts.length ?? 0;
+  const utilityTotal = expenses
+    .filter((e) => e.isUtility)
+    .reduce((sum, e) => sum + e.amount, 0);
+
+  const receiptCount = expenses.length;
 
   const formatCurrency = (n: number) =>
     `₱${n.toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;

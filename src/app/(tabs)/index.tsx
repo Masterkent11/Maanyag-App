@@ -5,6 +5,7 @@ import { useDashboardQuery } from '../../features/dashboard/hooks/useDashboardQu
 import { DashboardHeader } from '../../features/dashboard/components/DashboardHeader';
 import { HeroSpendingCard } from '../../features/dashboard/components/HeroSpendingCard';
 import { QuickStatsRow } from '../../features/dashboard/components/QuickStatsRow';
+import { CommunityAnnouncementsSection } from '../../features/dashboard/components/CommunityAnnouncementsSection';
 import { UpcomingBillsSection } from '../../features/dashboard/components/UpcomingBillsSection';
 import { BudgetProgressWidget } from '../../features/budgets/components/BudgetProgressWidget';
 import { RecentReceiptsList } from '../../features/dashboard/components/RecentReceiptsList';
@@ -33,16 +34,19 @@ export default function DashboardScreen() {
         {/* 3. Quick Stats: Current KPI snapshot */}
         <QuickStatsRow />
 
-        {/* 4. Upcoming Bills: Actionable near-term items */}
+        {/* 4. Community & Utility Bulletins (Power, Water, Calamity, Grocery updates) */}
+        <CommunityAnnouncementsSection />
+
+        {/* 5. Upcoming Bills: Actionable near-term items */}
         <UpcomingBillsSection />
 
-        {/* 5. Budget Progress: Monthly limit tracker */}
+        {/* 6. Budget Progress: Monthly limit tracker */}
         <BudgetProgressWidget />
 
-        {/* 6. Recent Receipts: Historical vault overview */}
+        {/* 7. Recent Receipts: Historical vault overview */}
         <RecentReceiptsList />
 
-        {/* 7. AI Insights: Supplements real data — placed last */}
+        {/* 8. AI Insights: Supplements real data — placed last */}
         <AIInsightsCard />
       </ScrollView>
       <AuthModal />

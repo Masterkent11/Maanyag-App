@@ -14,13 +14,8 @@ export function useCreateExpenseMutation() {
     onSuccess: (newExpense) => {
       addExpense(newExpense);
       
-      // Centralized query invalidation via DashboardQueryKeys
-      queryClient.invalidateQueries({ queryKey: DashboardQueryKeys.expenses() });
-      queryClient.invalidateQueries({ queryKey: DashboardQueryKeys.snapshot() });
-      queryClient.invalidateQueries({ queryKey: DashboardQueryKeys.metrics() });
-      queryClient.invalidateQueries({ queryKey: DashboardQueryKeys.summary() });
-      queryClient.invalidateQueries({ queryKey: DashboardQueryKeys.budgetProgress() });
-      queryClient.invalidateQueries({ queryKey: DashboardQueryKeys.expenseTrend() });
+      // Global query invalidation across all tabs
+      queryClient.invalidateQueries();
     },
   });
 }
