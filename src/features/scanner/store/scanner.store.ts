@@ -5,6 +5,7 @@ export interface ScanReviewData {
   webpUri: string;
   cloudinaryUrl?: string;
   cloudinaryPublicId?: string;
+  pdfPath?: string | null;
   ocrText: string;
   parsed: {
     merchant: string | null;
@@ -24,17 +25,22 @@ export interface ScanReviewData {
 interface ScannerState {
   isProcessing: boolean;
   reviewData: ScanReviewData | null;
+  capturedUri: string | null;
   
   setProcessing: (processing: boolean) => void;
   setReviewData: (data: ScanReviewData | null) => void;
+  setCapturedUri: (uri: string | null) => void;
   clearScan: () => void;
 }
 
 export const useScannerStore = create<ScannerState>((set) => ({
   isProcessing: false,
   reviewData: null,
+  capturedUri: null,
 
   setProcessing: (isProcessing) => set({ isProcessing }),
   setReviewData: (reviewData) => set({ reviewData }),
-  clearScan: () => set({ isProcessing: false, reviewData: null }),
+  setCapturedUri: (capturedUri) => set({ capturedUri }),
+  clearScan: () => set({ isProcessing: false, reviewData: null, capturedUri: null }),
 }));
+

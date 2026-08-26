@@ -14,7 +14,7 @@ export const ReceiptCard: React.FC<{ item: Receipt }> = ({ item }) => {
   const setSelectedReceipt = useReceiptStore((s) => s.setSelectedReceipt);
 
   const category =
-    categoryToBillCategory(item.parsedJson?.category) !== 'default'
+    categoryToBillCategory(item.parsedJson?.category) !== 'general'
       ? categoryToBillCategory(item.parsedJson?.category)
       : inferCategoryFromMerchant(item.merchant);
 

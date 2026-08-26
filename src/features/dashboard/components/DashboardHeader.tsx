@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { Search, Bell, Settings } from 'lucide-react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Settings } from 'lucide-react-native';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { SettingsModal } from '../../settings/components/SettingsModal';
 import { labels } from '../../../shared/constants/labels';
-import { colors } from '../../../shared/theme/colors';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
-import { dashboardStyles } from '../styles/dashboard.styles';
+import { spacing } from '../../../shared/theme/spacing';
+import { typography } from '../../../shared/theme/typography';
+import { radius } from '../../../shared/theme/radius';
 
 function getInitials(name: string): string {
   return name
@@ -25,28 +26,28 @@ export const DashboardHeader: React.FC = () => {
   const displayName = user?.displayName || labels.dashboard.defaultUser;
 
   return (
-    <View style={dashboardStyles.header}>
+    <View style={styles.header}>
       <TouchableOpacity
         onPress={() => (user?.isAnonymous ? openAuthModal() : setSettingsOpen(true))}
-        style={dashboardStyles.headerLeft}
+        style={styles.headerLeft}
         activeOpacity={0.8}
       >
-        <View style={dashboardStyles.avatar}>
-          <Text style={dashboardStyles.avatarText}>{getInitials(displayName)}</Text>
+        <View style={[styles.avatar, { backgroundColor: themeColors.primary }]}>
+          <Text style={styles.avatarText}>{getInitials(displayName)}</Text>
         </View>
-        <View>
-          <Text style={[dashboardStyles.greet, { color: themeColors.subtext }]}>{labels.dashboard.greeting}</Text>
-          <Text style={[dashboardStyles.userName, { color: themeColors.text }]}>{displayName}</Text>
+        <View style={styles.textCol}>
+          <Text style={[styles.greet, { color: themeColors.subtext }]}>{labels.dashboard.greeting}</Text>
+          <Text style={[styles.userName, { color: themeColors.text }]}>{displayName}</Text>
         </View>
       </TouchableOpacity>
 
-      <View style={dashboardStyles.headerActions}>
+      <View style={styles.headerRight}>
         <TouchableOpacity
           onPress={() => setSettingsOpen(true)}
-          style={[dashboardStyles.iconBtn, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}
+          style={[styles.iconBtn, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}
           activeOpacity={0.7}
         >
-          <Settings size={20} color={themeColors.text} strokeWidth={2} />
+          <Settings size={18} color={themeColors.text} strokeWidth={2} />
         </TouchableOpacity>
       </View>
 
@@ -54,3 +55,57 @@ export const DashboardHeader: React.FC = () => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + 2,
+  },
+  avatar: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    color: '#FFFFFF',
+    fontSize: typography.sizes.sm,
+    fontWeight: '800',
+  },
+  textCol: {
+    justifyContent: 'center',
+    gap: 2,
+  },
+  greet: {
+    fontSize: typography.sizes.xs,
+    fontWeight: '600',
+    lineHeight: 14,
+  },
+  userName: {
+    fontSize: typography.sizes.lg,
+    fontWeight: '800',
+    lineHeight: 22,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  iconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

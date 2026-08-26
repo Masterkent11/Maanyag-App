@@ -1,35 +1,32 @@
 import { useQuery } from '@tanstack/react-query';
-import { GetDashboardMetricsUseCase } from '../usecases/GetDashboardMetricsUseCase';
+import { dashboardContainer } from '../composition/DashboardContainer';
 import { useDashboardStore } from '../store/dashboard.store';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { useEffect } from 'react';
+import { DashboardSnapshot } from '../domain/entities/DashboardSnapshot';
 
 export function useDashboardQuery() {
   const user = useAuth((s) => s.user);
-  const setMetrics = useDashboardStore((s) => s.setMetrics);
-  const monthlyTotal = useDashboardStore((s) => s.monthlyTotal);
-  const utilityTotal = useDashboardStore((s) => s.utilityTotal);
-  const receiptCount = useDashboardStore((s) => s.receiptCount);
+  const setSnapshot = useDashboardStore((s) => s.setSnapshot);
+  const snapshot = useDashboardStore((s) => s.snapshot);
 
-  const query = useQuery({
-    queryKey: ['dashboard-metrics', user?.id],
+  const query = useQuery<DashboardSnapshot>({
+    queryKey: ['dashboard-snapshot', user?.id],
     queryFn: async () => {
-      if (!user) return { monthlyTotal: 12560.00, utilityTotal: 3959.00, receiptCount: 6 };
-      return GetDashboardMetricsUseCase.execute(user.id);
+      const activeUserId = user?.id || 'demo_user_1';
+      return dashboardContainer.dashboardAggregator.getSnapshot(activeUserId);
     },
-    enabled: !!user,
+    staleTime: 1000 * 60 * 5, // 5 minutes cache stale time
   });
 
   useEffect(() => {
     if (query.data) {
-      setMetrics(query.data);
+      setSnapshot(query.data);
     }
-  }, [query.data, setMetrics]);
+  }, [query.data, setSnapshot]);
 
   return {
-    monthlyTotal,
-    utilityTotal,
-    receiptCount,
+    snapshot: snapshot || query.data || null,
     isLoading: query.isLoading,
     refetch: query.refetch,
   };

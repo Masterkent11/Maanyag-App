@@ -1,5 +1,5 @@
 import React from 'react';
-import { SafeAreaView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useReceiptsQuery } from '../../features/receipts/hooks/useReceiptsQuery';
 import { ReceiptHeader } from '../../features/receipts/components/ReceiptHeader';
 import { ReceiptSearch } from '../../features/receipts/components/ReceiptSearch';

@@ -1,29 +1,31 @@
 import React from 'react';
 import { FlatList } from 'react-native';
-import { CalendarClock } from 'lucide-react-native';
 import { BillReminderItem } from '../store/reminder.store';
 import { ReminderCard } from './ReminderCard';
-import { EmptyState } from '../../../shared/ui/EmptyState';
+import { ReminderEmptyState } from './ReminderEmptyState';
+import { ReminderFilterTab } from './ReminderFilterTabs';
 import { reminderStyles } from '../styles/reminder.styles';
 
 interface ReminderListProps {
   data: BillReminderItem[];
+  activeTab: ReminderFilterTab;
 }
 
-export const ReminderList: React.FC<ReminderListProps> = ({ data }) => {
-  if (data.length === 0) {
-    return (
-      <EmptyState
-        icon={CalendarClock}
-        title="Walang bill reminders"
-        subtitle="Mag-scan ng resibo para auto-detect ang due dates."
-      />
-    );
+export const ReminderList: React.FC<ReminderListProps> = ({ data, activeTab }) => {
+  const filteredData = data.filter((item) => {
+    if (activeTab === 'UPCOMING') return !item.paid && item.daysRemaining >= 0;
+    if (activeTab === 'OVERDUE') return !item.paid && item.daysRemaining < 0;
+    if (activeTab === 'PAID') return item.paid;
+    return true;
+  });
+
+  if (filteredData.length === 0) {
+    return <ReminderEmptyState />;
   }
 
   return (
     <FlatList
-      data={data}
+      data={filteredData}
       keyExtractor={(item) => item.id}
       contentContainerStyle={reminderStyles.list}
       showsVerticalScrollIndicator={false}

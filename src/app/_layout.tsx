@@ -7,7 +7,7 @@ function RootLayoutNav() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="auth" />
-      <Stack.Screen name="subscription" />
+      <Stack.Screen name="subscription/paywall" />
       <Stack.Screen name="(tabs)" />
     </Stack>
   );

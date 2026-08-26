@@ -1,16 +1,12 @@
 import { create } from 'zustand';
+import { DashboardSnapshot } from '../domain/entities/DashboardSnapshot';
 
 interface DashboardState {
-  monthlyTotal: number;
-  utilityTotal: number;
-  receiptCount: number;
-  setMetrics: (data: { monthlyTotal: number; utilityTotal: number; receiptCount: number }) => void;
+  snapshot: DashboardSnapshot | null;
+  setSnapshot: (snapshot: DashboardSnapshot) => void;
 }
 
 export const useDashboardStore = create<DashboardState>((set) => ({
-  monthlyTotal: 12560.00,
-  utilityTotal: 3959.00,
-  receiptCount: 6,
-
-  setMetrics: (data) => set(data),
+  snapshot: null,
+  setSnapshot: (snapshot) => set({ snapshot }),
 }));

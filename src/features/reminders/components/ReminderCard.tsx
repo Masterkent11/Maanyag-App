@@ -1,11 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Alert } from 'react-native';
-import { Bell, ChevronRight } from 'lucide-react-native';
-import { BillReminderItem } from '../store/reminder.store';
-import { NotificationService } from '../../../core/notifications/NotificationService';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { ChevronRight, CheckCircle2 } from 'lucide-react-native';
+import { BillReminderItem, useReminderStore } from '../store/reminder.store';
 import { useAppTheme } from '../../../shared/providers/ThemeProvider';
 import { CategoryIcon, inferCategoryFromMerchant } from '../../../shared/ui/CategoryIcon';
-import { Badge } from '../../../shared/ui/Badge';
 import { CurrencyText } from '../../../shared/ui/CurrencyText';
 import { labels } from '../../../shared/constants/labels';
 import { colors } from '../../../shared/theme/colors';
@@ -13,44 +11,82 @@ import { reminderStyles } from '../styles/reminder.styles';
 
 export const ReminderCard: React.FC<{ item: BillReminderItem }> = ({ item }) => {
   const { themeColors } = useAppTheme();
+  const togglePaid = useReminderStore((s) => s.togglePaid);
 
-  const handleScheduleTestAlert = async () => {
-    const ids = await NotificationService.scheduleBillReminders(item.billerName, item.amount, item.dueDate);
-    Alert.alert('Alert Scheduled', `Expo notifications active for ${item.billerName} (${ids.length} alerts scheduled).`);
+  const handleToggle = () => {
+    togglePaid(item.id, !item.paid, 'usr_guest');
   };
 
-  const getStatusBadge = (days: number) => {
-    if (days <= 0) return <Badge label="Due Today" variant="danger" />;
-    if (days <= 3) return <Badge label={`${days} days left`} variant="danger" />;
-    if (days <= 7) return <Badge label={`${days} days left`} variant="warning" />;
-    return <Badge label={`${days} days left`} variant="info" />;
+  const getStatusStyle = () => {
+    if (item.paid) {
+      return {
+        label: 'Paid',
+        badgeBg: 'rgba(39, 174, 96, 0.12)',
+        textColor: colors.status.success,
+        borderColor: 'transparent',
+      };
+    }
+    if (item.daysRemaining < 0) {
+      return {
+        label: 'Overdue',
+        badgeBg: 'rgba(235, 87, 87, 0.12)',
+        textColor: colors.status.danger,
+        borderColor: 'rgba(235, 87, 87, 0.3)',
+      };
+    }
+    if (item.daysRemaining <= 3) {
+      return {
+        label: `Due in ${item.daysRemaining} days`,
+        badgeBg: 'rgba(242, 153, 74, 0.12)',
+        textColor: colors.status.warning,
+        borderColor: 'rgba(242, 153, 74, 0.25)',
+      };
+    }
+    return {
+      label: `In ${item.daysRemaining} days`,
+      badgeBg: 'rgba(126, 87, 168, 0.1)',
+      textColor: colors.brand.plum,
+      borderColor: 'transparent',
+    };
   };
 
-  const isUrgent = item.daysRemaining <= 3;
+  const status = getStatusStyle();
 
   return (
-    <View
+    <TouchableOpacity
+      activeOpacity={0.8}
+      onPress={handleToggle}
       style={[
         reminderStyles.card,
-        { backgroundColor: themeColors.card, borderColor: isUrgent ? 'rgba(239,135,103,0.35)' : themeColors.border },
-        isUrgent && reminderStyles.cardUrgent,
+        {
+          backgroundColor: themeColors.card,
+          borderColor: status.borderColor !== 'transparent' ? status.borderColor : themeColors.border,
+        },
       ]}
     >
       <CategoryIcon category={inferCategoryFromMerchant(item.billerName)} compact />
+
       <View style={reminderStyles.cardBody}>
-        <View style={reminderStyles.tagRow}>{getStatusBadge(item.daysRemaining)}</View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+          <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12, backgroundColor: status.badgeBg }}>
+            <Text style={{ fontSize: 10, fontWeight: '700', color: status.textColor }}>{status.label}</Text>
+          </View>
+        </View>
+
         <Text style={[reminderStyles.billerName, { color: themeColors.text }]}>{item.billerName}</Text>
         <Text style={[reminderStyles.dueText, { color: themeColors.subtext }]}>
           {labels.reminders.dueDateLabel(item.dueDate)}
         </Text>
       </View>
+
       <View style={reminderStyles.cardRight}>
         <CurrencyText amount={item.amount} style={reminderStyles.amount} />
-        <TouchableOpacity onPress={handleScheduleTestAlert} style={reminderStyles.bellBtn} activeOpacity={0.7}>
-          <Bell size={14} color={colors.brand.plum} strokeWidth={2.5} />
-        </TouchableOpacity>
-        <ChevronRight size={16} color={colors.neutral.gray} strokeWidth={2} />
+        {item.paid ? (
+          <CheckCircle2 size={18} color={colors.status.success} strokeWidth={2.5} />
+        ) : (
+          <ChevronRight size={16} color={colors.neutral.gray} strokeWidth={2} />
+        )}
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };

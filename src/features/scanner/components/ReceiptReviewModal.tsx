@@ -4,6 +4,7 @@ import { X, AlertTriangle, Building2, Hash, Calendar, DollarSign } from 'lucide-
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { reviewReceiptSchema, ReviewReceiptFormData } from '../validation/reviewSchema';
+import { ReceiptPDFGenerator } from '../services/ReceiptPDFGenerator';
 import { useScannerStore } from '../store/scanner.store';
 import { useScanPipelineMutation } from '../hooks/useScanPipelineMutation';
 import { useAuth } from '../../auth/hooks/useAuth';
@@ -53,11 +54,30 @@ export const ReceiptReviewModal: React.FC = () => {
     }
   }, [reviewData, setValue]);
 
-  const onSubmit = (data: ReviewReceiptFormData) => {
+  const onSubmit = async (data: ReviewReceiptFormData) => {
     if (!user || !reviewData) return;
+
+    // Generate PDF document from confirmed review data
+    const pdfResult = await ReceiptPDFGenerator.generate({
+      merchant: data.merchant,
+      amount: parseFloat(data.amount),
+      date: reviewData.parsed.date || new Date().toISOString().substring(0, 10),
+      dueDate: data.dueDate,
+      referenceNumber: data.referenceNumber,
+      category: data.category,
+      rawOcrText: reviewData.ocrText,
+      parsedVia: reviewData.parsed.parsedVia,
+      confidence: reviewData.parsed.confidence,
+    });
+
+    const updatedReviewData = {
+      ...reviewData,
+      pdfPath: pdfResult.pdfPath || null,
+    };
+
     confirmSaveMutation.mutate({
       userId: user.id,
-      reviewData,
+      reviewData: updatedReviewData,
       merchant: data.merchant,
       amount: parseFloat(data.amount),
       referenceNumber: data.referenceNumber,

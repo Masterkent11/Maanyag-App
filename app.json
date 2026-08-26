@@ -13,7 +13,8 @@
       "bundleIdentifier": "com.maanyag.app",
       "infoPlist": {
         "NSCameraUsageDescription": "Maanyag needs access to your camera to scan thermal receipts.",
-        "NSPhotoLibraryUsageDescription": "Maanyag needs access to your photo library to import paper receipts."
+        "NSPhotoLibraryUsageDescription": "Maanyag needs access to your photo library to import paper receipts.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {

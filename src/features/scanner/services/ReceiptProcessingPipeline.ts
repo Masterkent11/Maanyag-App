@@ -4,11 +4,15 @@ import { GeminiAIProvider } from '../../../infrastructure/ai/GeminiAIProvider';
 import { CloudinaryService } from '../../../infrastructure/cloudinary/CloudinaryService';
 import { ParsedReceiptData } from '../../receipts/domain/Receipt';
 import { SQLiteReceiptRepository } from '../../receipts/repositories/SQLiteReceiptRepository';
+import { IOCREngine } from '../../../infrastructure/ocr/IOCREngine';
+import { ExpoVisionOCREngine } from '../../../infrastructure/ocr/ExpoVisionOCREngine';
 import { logger } from '../../../core/logger';
 
 export class ReceiptProcessingPipeline {
   private receiptRepo = new SQLiteReceiptRepository();
   private aiProvider = new GeminiAIProvider();
+
+  constructor(private ocrEngine: IOCREngine = new ExpoVisionOCREngine()) {}
 
   async processReceiptPhoto(rawUri: string, simulatedOcrText?: string): Promise<{
     optimizedUri: string;
@@ -29,8 +33,8 @@ export class ReceiptProcessingPipeline {
     // 2. Upload WebP compressed image to Cloudinary
     const cloudinaryResult = await CloudinaryService.uploadImage(webpUri, 'receipts');
 
-    // 3. OCR Text Extraction (using provided text or OCR engine stub)
-    const ocrText = simulatedOcrText || 'FIBECO ELECTRIC BILL\nTOTAL AMOUNT DUE: P 2,450.50\nREF NO: 88472910\nDUE DATE: 2026-08-15';
+    // 3. OCR Text Extraction via injected IOCREngine (or simulated text for dev/testing)
+    const ocrText = simulatedOcrText ?? (await this.ocrEngine.extractText(optimized.uri));
 
     // 4. Rule-based Regex Matching
     let parsed = RuleEngine.processRawText(ocrText);
@@ -43,12 +47,14 @@ export class ReceiptProcessingPipeline {
       parsed = await this.aiProvider.extractReceiptData(ocrText);
     }
 
+    const resolvedParsed = parsed!;
+
     // 6. Generate SHA256 Fingerprint
     const fingerprint = RuleEngine.generateFingerprint(
-      parsed.merchant,
-      parsed.amount,
-      parsed.referenceNumber,
-      parsed.date
+      resolvedParsed.merchant,
+      resolvedParsed.amount,
+      resolvedParsed.referenceNumber,
+      resolvedParsed.date
     );
 
     // 7. Check Duplicate Cache
@@ -65,7 +71,7 @@ export class ReceiptProcessingPipeline {
       cloudinaryUrl: cloudinaryResult.secure_url,
       cloudinaryPublicId: cloudinaryResult.public_id,
       ocrText,
-      parsed,
+      parsed: resolvedParsed,
       fingerprint,
       isDuplicate,
     };

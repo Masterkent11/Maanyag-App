@@ -1,5 +1,6 @@
 import React from 'react';
-import { SafeAreaView, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useExpensesQuery } from '../../features/expenses/hooks/useExpensesQuery';
 import { ExpenseHeader } from '../../features/expenses/components/ExpenseHeader';
 import { AnalyticsSection } from '../../features/analytics/components/AnalyticsSection';

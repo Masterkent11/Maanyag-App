@@ -17,6 +17,8 @@ export interface Receipt {
   webpImagePath: string;
   cloudinaryUrl?: string | null;
   cloudinaryPublicId?: string | null;
+  pdfPath?: string | null;
+  pdfCloudinaryUrl?: string | null;
   rawOcrText: string | null;
   parsedJson: ParsedReceiptData | null;
   merchant: string | null;
